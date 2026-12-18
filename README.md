@@ -149,6 +149,8 @@ Pull requests are welcome. The maintainer reviews and merges them by hand.
 ## Related
 
 - [abledump](https://github.com/ktamas77/abledump) writes the log that ablesim shows.
+- [ablebuild](https://github.com/ktamas77/ablebuild) reads the same log and rebuilds the performance in
+  Arrangement View.
 
 ## License
 
