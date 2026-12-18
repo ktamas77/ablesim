@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import http from 'node:http';
 import net from 'node:net';
 import { once } from 'node:events';
 import os from 'node:os';
@@ -123,7 +124,12 @@ test('the demo log replays to its last scene', () => {
 });
 
 test('the bridge passes a log from TCP to a browser, and the last sender wins', { timeout: 20000 }, async (t) => {
-  const child = spawn(process.execPath, [fileURLToPath(new URL('server.js', import.meta.url))], { env: { ...process.env, PORT: '0', TCP_PORT: '0' } });
+  const dumps = fs.mkdtempSync(path.join(os.tmpdir(), 'ablesim-dumps-'));
+  fs.writeFileSync(path.join(dumps, 'a log.jsonl'), '{}\n');
+  fs.writeFileSync(path.join(dumps, 'secret.txt'), 'no');
+  fs.mkdirSync(path.join(dumps, 'sub'));
+  fs.writeFileSync(path.join(dumps, 'sub', 'a.jsonl'), '{}\n');
+  const child = spawn(process.execPath, [fileURLToPath(new URL('server.js', import.meta.url))], { env: { ...process.env, PORT: '0', TCP_PORT: '0', DUMPS: dumps } });
   t.after(() => child.kill());
   let banner = '';
   child.stdout.setEncoding('utf8');
@@ -166,13 +172,29 @@ test('the bridge passes a log from TCP to a browser, and the last sender wins', 
   second.destroy();
 
   const get = async (path) => (await fetch(page + path)).status;
-  assert.equal(await get(''), 200);
-  assert.equal(await get('state.js'), 200);
-  assert.equal(await get('nothing-here'), 404);
-  assert.equal(await get('.git/HEAD'), 403);
-  assert.equal(await get('..%2f..%2fetc%2fpasswd'), 403);
-  assert.equal(await get('dumps/..%2fnotes.txt'), 403);
+  for (const file of ['', 'index.html', 'state.js', 'demo.jsonl', 'vendor/three.module.js', 'vendor/three.core.js', 'vendor/OrbitControls.js', 'dumps/a%20log.jsonl']) {
+    assert.equal(await get(file), 200, file);
+  }
+  // only the page's own files and the logs: no dotfiles, no other folder, on any OS's separators
+  for (const file of ['server.js', 'package.json', '.git/HEAD', '%5c.git%5cHEAD', '..%2f..%2fetc%2fpasswd', 'vendor/..%2fserver.js',
+    'dumps/', 'dumps/secret.txt', 'dumps/..%2fa%20log.jsonl', 'dumps/sub%2fa.jsonl', 'dumps/sub%5ca.jsonl', 'dumps/missing.jsonl']) {
+    assert.equal(await get(file), 404, file);
+  }
   assert.equal(await get('%'), 400);
+
+  // a website that points its own name at this machine (DNS rebinding) gets nothing
+  const as = (host, path = '/events') =>
+    new Promise((resolve, reject) => {
+      const { hostname, port } = new URL(page);
+      const req = http.get({ hostname, port, path, headers: { Host: host } }, (res) => {
+        resolve(res.statusCode);
+        res.destroy(); // /events never ends
+      });
+      req.on('error', reject);
+    });
+  assert.equal(await as('evil.example:9101'), 403);
+  assert.equal(await as('evil.example', '/'), 403);
+  for (const host of ['localhost:9101', '127.0.0.1', '192.168.1.20:9101', '[::1]:9101']) assert.equal(await as(host), 200, host);
 });
 
 test('the script in the page parses', () => {
