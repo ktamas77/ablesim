@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ablesim</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
+  canvas { display: block; }
+  #hud { position: fixed; inset: auto 0 0 0; display: none; align-items: center; gap: 8px; padding: 8px 12px;
+         font: 13px system-ui, sans-serif; color: #fff; background: #000b; }
+  #hud.on { display: flex; }
+  #seek { flex: 1; }
+</style>
+<!-- Replay controls. They show only for a file, and only while the mouse moves, so never in OBS. -->
+<div id="hud">
+  <button id="pause" aria-label="Pause or play">⏸</button>
+  <input id="seek" type="range" min="0" step="0.1" value="0" aria-label="Position">
+  <output id="time"></output>
+  <select id="speed" aria-label="Speed">
+    <option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option>
+    <option value="4">4×</option><option value="8">8×</option><option value="16">16×</option>
+  </select>
+</div>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from './vendor/OrbitControls.js';
+import { fresh, apply, pad } from './state.js';
+
+const q = new URLSearchParams(location.search);
+const $ = (id) => document.getElementById(id);
+const S = fresh();
+// ?bg=111 or ?bg=black for a normal browser window. OBS wants the default: transparent.
+if (q.has('bg')) document.body.style.background = q.get('bg').replace(/^(?=[0-9a-f]{3,8}$)/i, '#');
+
+// --- the stage ---------------------------------------------------------------------------------
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(devicePixelRatio);
+document.body.append(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(35, 1, 1, 500);
+const controls = new OrbitControls(camera, renderer.domElement);
+// The view lives in the URL (#camera x,y,z,target x,y,z): drag to frame the device, then copy
+// the address into OBS.
+const view = location.hash.slice(1).split(',').map(Number);
+if (view.length === 6 && view.every(Number.isFinite)) {
+  camera.position.set(...view.slice(0, 3));
+  controls.target.set(...view.slice(3));
+} else {
+  camera.position.set(0, 44, 33);
+  controls.target.set(0, 0, 2);
+}
+controls.update();
+controls.addEventListener('end', () => {
+  history.replaceState(null, '', '#' + [...camera.position, ...controls.target].map((n) => n.toFixed(1)));
+});
+function resize() {
+  renderer.setSize(innerWidth, innerHeight);
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize);
+resize();
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x333344, 1.6));
+const sun = new THREE.DirectionalLight(0xffffff, 2);
+sun.position.set(-12, 30, 18);
+scene.add(sun);
+
+// --- the device, in centimetres: 38 wide, 31.8 deep, its top face at y = 0 -------------------------
+// The layout follows Push 3 by eye, not by drawing: it should read as a Push, not pass for one.
+
+const P = 2.8; // pad pitch
+const GX = -13.8, GZ = -7.4; // back left corner of the pad grid
+const colX = (c) => GX + P * (c + 0.5);
+const rowZ = (r) => GZ + P * (r + 0.5);
+
+// a rounded slab lying flat, its base at y = 0
+function slab(w, d, h, r) {
+  const s = new THREE.Shape(), x = -w / 2, y = -d / 2;
+  s.moveTo(x + r, y);
+  s.lineTo(x + w - r, y).quadraticCurveTo(x + w, y, x + w, y + r);
+  s.lineTo(x + w, y + d - r).quadraticCurveTo(x + w, y + d, x + w - r, y + d);
+  s.lineTo(x + r, y + d).quadraticCurveTo(x, y + d, x, y + d - r);
+  s.lineTo(x, y + r).quadraticCurveTo(x, y, x + r, y);
+  const bevel = Math.min(0.06, h / 3);
+  return new THREE.ExtrudeGeometry(s, {
+    depth: h - bevel, bevelSize: bevel, bevelThickness: bevel, bevelOffset: -bevel, bevelSegments: 2, curveSegments: 6,
+  }).rotateX(-Math.PI / 2);
+}
+function add(geometry, material, x, z, y = 0) {
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.position.set(x, y, z);
+  scene.add(mesh);
+  return mesh;
+}
+const plastic = (color, roughness = 0.5) => new THREE.MeshStandardMaterial({ color, roughness });
+// a button with a light in it; `light` sets its colour and how bright it is
+const button = (x, z, w = 2, d = 0.9) => {
+  const b = add(slab(w, d, 0.2, 0.15), plastic(0x101012), x, z);
+  light(b, 0xffffff, DIM);
+  return b;
+};
+const DIM = 0.025; // a button that is off still shows its label
+function light(mesh, hex, level) {
+  mesh.material.emissive.setHex(hex);
+  mesh.material.emissiveIntensity = level;
+}
+
+add(slab(38, 31.8, 2.2, 1.2), plastic(0x0b0b0d, 0.75), 0, 0, -2.2); // the body
+add(slab(1.3, 8 * P - 0.3, 0.06, 0.3), plastic(0x050506, 0.2), -14.9, GZ + 4 * P); // touch strip
+
+// soft light that a lit pad throws on the surface around it
+const glow = (() => {
+  const c = Object.assign(document.createElement('canvas'), { width: 64, height: 64 }), g = c.getContext('2d');
+  const fade = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  fade.addColorStop(0, '#ffff');
+  fade.addColorStop(0.55, '#fff6');
+  fade.addColorStop(1, '#fff0');
+  g.fillStyle = fade;
+  g.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(c);
+})();
+const padShape = slab(P - 0.32, P - 0.32, 0.38, 0.28);
+const glowShape = new THREE.PlaneGeometry(P * 1.9, P * 1.9).rotateX(-Math.PI / 2);
+const pads = [], glows = [];
+for (let n = 0; n < 64; n++) {
+  const x = colX(n % 8), z = rowZ(n >> 3);
+  pads.push(add(padShape, plastic(0x1c1c20, 0.4), x, z));
+  const haze = new THREE.MeshBasicMaterial({ map: glow, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+  glows.push(add(glowShape, haze, x, z, 0.02));
+}
+
+// the display: a canvas, redrawn when the state changes
+const screen = Object.assign(document.createElement('canvas'), { width: 1024, height: 128 });
+const ink = screen.getContext('2d');
+const screenTexture = new THREE.CanvasTexture(screen);
+screenTexture.colorSpace = THREE.SRGBColorSpace;
+screenTexture.anisotropy = renderer.capabilities.getMaxAnisotropy(); // the display is seen at a flat angle
+add(new THREE.PlaneGeometry(8 * P, 2.8).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: screenTexture }), GX + 4 * P, -10.2, 0.02);
+
+const knobShape = new THREE.CylinderGeometry(0.7, 0.8, 1.5, 40).translate(0, 0.75, 0);
+const markShape = new THREE.BoxGeometry(0.1, 0.04, 0.55).translate(0, 1.52, -0.4);
+const knob = (x, z) => {
+  const k = add(knobShape, plastic(0x18181b, 0.35), x, z);
+  k.add(new THREE.Mesh(markShape, plastic(0xbbbbbb)));
+  return k;
+};
+const encoders = [], upper = [], lower = [], scenes = [];
+for (let c = 0; c < 8; c++) {
+  encoders.push(knob(colX(c), -14.2));
+  upper.push(button(colX(c), -12.3, 2.3, 0.8));
+  lower.push(button(colX(c), -8.1, 2.3, 0.8));
+  scenes.push(button(9.9, rowZ(c), 1.6, 1.4));
+}
+knob(-17.2, -14.2); // tempo
+knob(9.9, -14.2); // volume
+add(new THREE.CylinderGeometry(1.45, 1.55, 0.9, 48).translate(0, 0.45, 0), plastic(0x18181b, 0.35), 14.8, -11.1); // jog wheel
+
+// left column: metronome near the top, record and play at the bottom
+const left = {};
+for (let i = 0; i < 18; i++) if (![2, 8, 13].includes(i)) left[i] = button(-17.2, -11.6 + 1.52 * i);
+const metronome = left[1], record = left[16], play = left[17];
+// right block: three columns, with the arrow cross in rows 6 to 8
+for (const x of [12.5, 14.8, 17.1]) button(x, -14.4);
+for (let i = 0; i < 15; i++) {
+  for (let c = 0; c < 3; c++) {
+    const cross = i >= 6 && i <= 8;
+    if (!cross || c === 1 || i === 7) button(12.5 + 2.3 * c, -6.6 + 1.5 * i);
+  }
+}
+
+// --- drawing the state ---------------------------------------------------------------------------
+
+const GREEN = new THREE.Color(0x00ff44), RED = new THREE.Color(0xff1100), colour = new THREE.Color();
+const css = (rgb) => '#' + rgb.toString(16).padStart(6, '0');
+const short = (v) => (typeof v === 'number' ? String(+v.toFixed(2)) : String(v));
+
+function drawScreen() {
+  ink.fillStyle = '#000';
+  ink.fillRect(0, 0, 1024, 128);
+  ink.textBaseline = 'middle';
+  for (let c = 0; c < 8; c++) {
+    const x = c * 128, k = S.knobs[c], track = S.tracks[S.x + c];
+    ink.save();
+    ink.beginPath();
+    ink.rect(x + 4, 0, 120, 128); // long names are cut off at the column, as on the device
+    ink.clip();
+    if (k) {
+      ink.font = '16px system-ui, sans-serif';
+      ink.fillStyle = '#aaa';
+      ink.fillText(k.name, x + 8, 13);
+      ink.fillStyle = '#777';
+      ink.fillText(k.device, x + 8, 78);
+      ink.font = 'bold 24px system-ui, sans-serif';
+      ink.fillStyle = '#fff';
+      ink.fillText(short(k.value), x + 8, 38);
+      if (k.norm != null) {
+        ink.fillStyle = '#333';
+        ink.fillRect(x + 8, 56, 112, 6);
+        ink.fillStyle = '#fff';
+        ink.fillRect(x + 8, 56, 112 * k.norm, 6);
+      }
+    }
+    if (track) {
+      const selected = track.id === S.selTrack;
+      ink.fillStyle = css(track.color);
+      ink.fillRect(x + 4, selected ? 94 : 122, 120, selected ? 30 : 4);
+      ink.fillStyle = selected ? '#000' : css(track.color);
+      ink.font = '18px system-ui, sans-serif';
+      ink.fillText(track.name, x + 8, 110);
+    }
+    ink.restore();
+  }
+  screenTexture.needsUpdate = true;
+}
+
+let drawn = -1;
+function draw(ms) {
+  if (drawn !== S.rev) drawScreen();
+  drawn = S.rev;
+  const pulse = 0.5 - 0.5 * Math.cos((ms / 60000) * (S.song.tempo || 120) * 2 * Math.PI); // once a beat
+  const blink = Math.floor(ms / 125) % 2;
+  for (let n = 0; n < 64; n++) {
+    const p = pad(S, n % 8, n >> 3);
+    let level = 0;
+    if (p) {
+      colour.setHex(p.color);
+      // as on Push: a clip shows its colour, pulses green while it plays, blinks green once it is
+      // launched and waits for the bar, and pulses red while it records
+      if (p.mode === 'play') {
+        colour.lerp(GREEN, pulse);
+        level = 1;
+      } else if (p.mode === 'fire') {
+        colour.copy(GREEN);
+        level = blink;
+      } else if (p.mode === 'rec') {
+        colour.copy(RED);
+        level = 0.3 + 0.7 * pulse;
+      } else level = p.mode === 'arm' ? 0.12 : 0.55;
+    }
+    pads[n].material.emissive.copy(colour);
+    pads[n].material.emissiveIntensity = level;
+    glows[n].material.color.copy(colour);
+    glows[n].material.opacity = level * 0.6;
+  }
+  for (let i = 0; i < 8; i++) {
+    const track = S.tracks[S.x + i], row = S.y + i;
+    light(lower[i], track ? track.color : 0, !track ? 0 : track.mute ? 0.06 : track.id === S.selTrack ? 1 : 0.35);
+    light(upper[i], 0xffffff, S.knobs[i] ? 0.3 : DIM);
+    if (S.triggered[row]) light(scenes[i], 0x00ff44, blink);
+    else light(scenes[i], 0xffffff, row >= S.scenes.length ? 0 : row === S.selScene ? 0.6 : 0.1);
+    encoders[i].rotation.y = -((S.knobs[i]?.norm ?? 0.5) - 0.5) * 5.2; // 300 degrees from min to max
+  }
+  light(play, 0x00ff44, S.song.is_playing ? 1 : 0.1);
+  light(record, 0xff1100, S.song.session_record || S.song.record_mode ? 1 : 0.1);
+  light(metronome, 0xffffff, S.song.metronome ? 0.8 : DIM);
+  renderer.render(scene, camera);
+}
+
+// --- where the events come from ----------------------------------------------------------------
+
+// A file is replayed by its own clock, `t`. Going back means starting over: the state is only
+// what the events made it, and a whole evening of them applies in a few milliseconds.
+let events = [], next = 0, clock = 0, paused = false, speed = Number(q.get('speed')) || 1;
+function jump(to) {
+  Object.assign(S, fresh());
+  next = 0;
+  clock = to;
+}
+function load(text) {
+  const parsed = [];
+  for (const line of text.split('\n')) {
+    if (!line.trim()) continue;
+    try {
+      parsed.push(JSON.parse(line));
+    } catch { /* the last line of a log that a crash cut off */ }
+  }
+  if (!parsed.length) return console.error('ablesim: no events in that file');
+  events = parsed;
+  $('seek').max = events.at(-1).t - events[0].t;
+  jump(0);
+}
+const clockText = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+let last = performance.now();
+function frame(ms) {
+  requestAnimationFrame(frame);
+  const dt = (ms - last) / 1000;
+  last = ms;
+  if (events.length) {
+    const end = Number($('seek').max);
+    if (!paused) clock = Math.min(clock + dt * speed, end);
+    while (next < events.length && events[next].t - events[0].t <= clock) apply(S, events[next++]);
+    if (next === events.length && q.has('loop')) jump(0);
+    $('seek').value = clock;
+    $('time').value = `${clockText(clock)} / ${clockText(end)}`;
+  }
+  draw(ms);
+}
+requestAnimationFrame(frame);
+
+$('speed').value = speed;
+$('speed').onchange = () => (speed = Number($('speed').value));
+$('seek').oninput = () => jump(Number($('seek').value));
+const togglePause = () => ($('pause').textContent = (paused = !paused) ? '▶' : '⏸');
+$('pause').onclick = togglePause;
+addEventListener('keydown', (e) => e.code === 'Space' && events.length && (e.preventDefault(), togglePause()));
+let hide;
+addEventListener('pointermove', () => {
+  if (!events.length) return;
+  $('hud').classList.add('on');
+  clearTimeout(hide);
+  hide = setTimeout(() => $('hud').classList.remove('on'), 3000);
+});
+
+// Live: the bridge (server.js) passes abledump's lines on. Each connection starts with the whole
+// log so far, and its first line, `session`, clears the state. EventSource reconnects by itself.
+let stream;
+if (q.has('file')) {
+  fetch(q.get('file'))
+    .then((r) => (r.ok ? r.text() : Promise.reject(new Error(`HTTP ${r.status}`))))
+    .then(load)
+    .catch((err) => console.error(`ablesim: cannot load ${q.get('file')}:`, err));
+} else {
+  stream = new EventSource('events');
+  stream.onmessage = (e) => {
+    for (const line of e.data.split('\n')) {
+      try {
+        apply(S, JSON.parse(line));
+      } catch (err) {
+        console.warn('ablesim: skipped a line:', err);
+      }
+    }
+  };
+}
+// or drop a log on the page
+addEventListener('dragover', (e) => e.preventDefault());
+addEventListener('drop', async (e) => {
+  e.preventDefault();
+  const file = e.dataTransfer.files[0];
+  if (!file) return;
+  stream?.close();
+  load(await file.text());
+});
+</script>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "ablesim",
+  "version": "0.1.0",
+  "description": "A 3D Ableton Push in the browser that shows a Live Set as abledump logs it: live, or replayed from a file. Transparent, for OBS.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "repository": "github:ktamas77/ablesim",
+  "bin": { "ablesim": "server.js" },
+  "engines": { "node": ">=20.11" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  }
+}

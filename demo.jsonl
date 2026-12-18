@@ -1,0 +1,323 @@
+{"seq":1,"t":1797700000,"beat":0,"e":"session","version":"0.3.0","started":"2026-12-18T20:00:00+0100","live":"12.4.17","set":"ablesim demo","path":"","config":{"port":9100,"params":true}}
+{"seq":2,"t":1797700000,"beat":0,"e":"snapshot","tempo":124,"song":{"is_playing":false,"record_mode":false,"session_record":false,"overdub":false,"metronome":false,"loop":false,"signature_numerator":4,"signature_denominator":4},"scenes":["Intro","Verse","Build","Drop","Break","Verse 2","Build 2","Drop 2","Bridge","Outro"],"tracks":[{"id":"t0","name":"Kick","mute":false,"solo":false,"arm":false,"fired_slot_index":-1,"playing_slot_index":-2,"color":16725558,"has_midi_input":true,"is_foldable":false,"mixer":[["Track Volume",0.85,0,1],["Track Panning",0,-1,1]],"devices":[{"device":"0","name":"Kick Rack","class":"InstrumentGroupDevice","params":[["Device On",1,0,1],["Filter",90,0,127],["Drive",20,0,127],["Space",30,0,127]]}],"clips":{"1":{"track":"t0","slot":1,"name":"Kick 2","is_recording":false,"looping":true,"loop_start":0,"loop_end":8,"start_marker":0,"end_marker":8,"muted":false,"color":16725558,"is_midi_clip":true,"length":8},"2":{"track":"t0","slot":2,"name":"Kick 3","is_recording":false,"looping":true,"loop_start":0,"loop_end":8,"start_marker":0,"end_marker":8,"muted":false,"color":16725558,"is_midi_clip":true,"length":8},"3":{"track":"t0","slot":3,"name":"Kick 4","is_recording":false,"looping":true,"loop_start":0,"loop_end":8,"start_marker":0,"end_marker":8,"muted":false,"color":16725558,"is_midi_clip":true,"length":8},"5":{"track":"t0","slot":5,"name":"Kick 6","is_recording":false,"looping":true,"loop_start":0,"loop_end":8,"start_marker":0,"end_marker":8,"muted":false,"color":16725558,"is_midi_clip":true,"length":8},"6":{"track":"t0","slot":6,"name":"Kick 7","is_recording":false,"looping":true,"loop_start":0,"loop_end":8,"start_marker":0,"end_marker":8,"muted":false,"color":16725558,"is_midi_clip":true,"length":8},"7":{"track":"t0","slot":7,"name":"Kick 8","is_recording":false,"looping":true,"loop_start":0,"loop_end":8,"start_marker":0,"end_marker":8,"muted":false,"color":16725558,"is_midi_clip":true,"length":8},"9":{"track":"t0","slot":9,"name":"Kick 10","is_recording":false,"looping":true,"loop_start":0,"loop_end":8,"start_marker":0,"end_marker":8,"muted":false,"color":16725558,"is_midi_clip":true,"length":8}}},{"id":"t1","name":"Bass","mute":false,"solo":false,"arm":false,"fired_slot_index":-1,"playing_slot_index":-2,"color":16751360,"has_midi_input":true,"is_foldable":false,"mixer":[["Track Volume",0.85,0,1],["Track Panning",0,-1,1]],"devices":[{"device":"0","name":"Bass Rack","class":"InstrumentGroupDevice","params":[["Device On",1,0,1],["Filter",90,0,127],["Drive",20,0,127],["Space",30,0,127]]}],"clips":{"0":{"track":"t1","slot":0,"name":"Bass 1","is_recording":false,"looping":true,"loop_start":0,"loop_end":8,"start_marker":0,"end_marker":8,"muted":false,"color":16751360,"is_midi_clip":true,"length":8},"1":{"track":"t1","slot":1,"name":"Bass 2","is_recording":false,"looping":true,"loop_start":0,"loop_end":8,"start_marker":0,"end_marker":8,"muted":false,"color":16751360,"is_midi_clip":true,"length":8},"2":{"track":"t1","slot":2,"name":"Bass 3","is_recording":false,"looping":true,"loop_start":0,"loop_end":8,"start_marker":0,"end_marker":8,"muted":false,"color":16751360,"is_midi_clip":true,"length":8},"3":{"track":"t1","slot":3,"name":"Bass 4","is_recording":false,"looping":true,"loop_start":0,"loop_end":8,"start_marker":0,"end_marker":8,"muted":false,"color":16751360,"is_midi_clip":true,"length":8},"5":{"track":"t1","slot":5,"name":"Bass 6","is_recording":false,"looping":true,"loop_start":0,"loop_end":8,"start_marker":0,"end_marker":8,"muted":false,"color":16751360,"is_midi_clip":true,"length":8},"6":{"track":"t1","slot":6,"name":"Bass 7","is_recording":false,"looping":true,"loop_start":0,"loop_end":8,"start_marker":0,"end_marker":8,"muted":false,"color":16751360,"is_midi_clip":true,"length":8},"7":{"track":"t1","slot":7,"name":"Bass 8","is_recording":false,"looping":true,"loop_start":0,"loop_end":8,"start_marker":0,"end_marker":8,"muted":false,"color":16751360,"is_midi_clip":true,"length":8}}},{"id":"t2","name":"Hats","mute":false,"solo":false,"arm":false,"fired_slot_index":-1,"playing_slot_index":-2,"color":16773172,"has_midi_input":true,"is_foldable":false,"mixer":[["Track Volume",0.85,0,1],["Track Panning",0,-1,1]],"devices":[{"device":"0","name":"Hats Rack","class":"InstrumentGroupDevice","params":[["Device On",1,0,1],["Filter",90,0,127],["Drive",20,0,127],["Space",30,0,127]]}],"clips":{"1":{"track":"t2","slot":1,"name":"Hats 2","is_recording":false,"looping":true,"loop_start":0,"loop_end":8,"start_marker":0,"end_marker":8,"muted":false,"color":16773172,"is_midi_clip":true,"length":8},"2":{"track":"t2","slot":2,"name":"Hats 3","is_recording":false,"looping":true,"loop_start":0,"loop_end":8,"start_marker":0,"end_marker":8,"muted":false,"color":16773172,"is_midi_clip":true,"length":8},"3":{"track":"t2","slot":3,"name":"Hats 4","is_recording":false,"looping":true,"loop_start":0,"loop_end":8,"start_marker":0,"end_marker":8,"muted":false,"color":16773172,"is_midi_clip":true,"length":8},"6":{"track":"t2","slot":6,"name":"Hats 7","is_recording":false,"looping":true,"loop_start":0,"loop_end":8,"start_marker":0,"end_marker":8,"muted":false,"color":16773172,"is_midi_clip":true,"length":8},"7":{"track":"t2","slot":7,"name":"Hats 8","is_recording":false,"looping":true,"loop_start":0,"loop_end":8,"start_marker":0,"end_marker":8,"muted":false,"color":16773172,"is_midi_clip":true,"length":8}}},{"id":"t3","name":"Perc","mute":false,"solo":false,"arm":false,"fired_slot_index":-1,"playing_slot_index":-2,"color":9305977,"has_midi_input":true,"is_foldable":false,"mixer":[["Track Volume",0.85,0,1],["Track Panning",0,-1,1]],"devices":[{"device":"0","name":"Perc Rack","class":"InstrumentGroupDevice","params":[["Device On",1,0,1],["Filter",90,0,127],["Drive",20,0,127],["Space",30,0,127]]}],"clips":{"2":{"track":"t3","slot":2,"name":"Perc 3","is_recording":false,"looping":true,"loop_start":0,"loop_end":8,"start_marker":0,"end_marker":8,"muted":false,"color":9305977,"is_midi_clip":true,"length":8},"3":{"track":"t3","slot":3,"name":"Perc 4","is_recording":false,"looping":true,"loop_start":0,"loop_end":8,"start_marker":0,"end_marker":8,"muted":false,"color":9305977,"is_midi_clip":true,"length":8},"6":{"track":"t3","slot":6,"name":"Perc 7","is_recording":false,"looping":true,"loop_start":0,"loop_end":8,"start_marker":0,"end_marker":8,"muted":false,"color":9305977,"is_midi_clip":true,"length":8},"7":{"track":"t3","slot":7,"name":"Perc 8","is_recording":false,"looping":true,"loop_start":0,"loop_end":8,"start_marker":0,"end_marker":8,"muted":false,"color":9305977,"is_midi_clip":true,"length":8},"8":{"track":"t3","slot":8,"name":"Perc 9","is_recording":false,"looping":true,"loop_start":0,"loop_end":8,"start_marker":0,"end_marker":8,"muted":false,"color":9305977,"is_midi_clip":true,"length":8}}},{"id":"t4","name":"Keys","mute":false,"solo":false,"arm":false,"fired_slot_index":-1,"playing_slot_index":-2,"color":1698303,"has_midi_input":true,"is_foldable":false,"mixer":[["Track Volume",0.85,0,1],["Track Panning",0,-1,1]],"devices":[{"device":"0","name":"Keys Rack","class":"InstrumentGroupDevice","params":[["Device On",1,0,1],["Filter",90,0,127],["Drive",20,0,127],["Space",30,0,127]]}],"clips":{"0":{"track":"t4","slot":0,"name":"Keys 1","is_recording":false,"looping":true,"loop_start":0,"loop_end":8,"start_marker":0,"end_marker":8,"muted":false,"color":1698303,"is_midi_clip":true,"length":8},"1":{"track":"t4","slot":1,"name":"Keys 2","is_recording":false,"looping":true,"loop_start":0,"loop_end":8,"start_marker":0,"end_marker":8,"muted":false,"color":1698303,"is_midi_clip":true,"length":8},"5":{"track":"t4","slot":5,"name":"Keys 6","is_recording":false,"looping":true,"loop_start":0,"loop_end":8,"start_marker":0,"end_marker":8,"muted":false,"color":1698303,"is_midi_clip":true,"length":8},"8":{"track":"t4","slot":8,"name":"Keys 9","is_recording":false,"looping":true,"loop_start":0,"loop_end":8,"start_marker":0,"end_marker":8,"muted":false,"color":1698303,"is_midi_clip":true,"length":8},"9":{"track":"t4","slot":9,"name":"Keys 10","is_recording":false,"looping":true,"loop_start":0,"loop_end":8,"start_marker":0,"end_marker":8,"muted":false,"color":1698303,"is_midi_clip":true,"length":8}}},{"id":"t5","name":"Pad","mute":false,"solo":false,"arm":false,"fired_slot_index":-1,"playing_slot_index":-2,"color":5538020,"has_midi_input":true,"is_foldable":false,"mixer":[["Track Volume",0.85,0,1],["Track Panning",0,-1,1]],"devices":[{"device":"0","name":"Pad Rack","class":"InstrumentGroupDevice","params":[["Device On",1,0,1],["Filter",90,0,127],["Drive",20,0,127],["Space",30,0,127]]}],"clips":{"0":{"track":"t5","slot":0,"name":"Pad 1","is_recording":false,"looping":true,"loop_start":0,"loop_end":8,"start_marker":0,"end_marker":8,"muted":false,"color":5538020,"is_midi_clip":true,"length":8},"1":{"track":"t5","slot":1,"name":"Pad 2","is_recording":false,"looping":true,"loop_start":0,"loop_end":8,"start_marker":0,"end_marker":8,"muted":false,"color":5538020,"is_midi_clip":true,"length":8},"4":{"track":"t5","slot":4,"name":"Pad 5","is_recording":false,"looping":true,"loop_start":0,"loop_end":8,"start_marker":0,"end_marker":8,"muted":false,"color":5538020,"is_midi_clip":true,"length":8},"5":{"track":"t5","slot":5,"name":"Pad 6","is_recording":false,"looping":true,"loop_start":0,"loop_end":8,"start_marker":0,"end_marker":8,"muted":false,"color":5538020,"is_midi_clip":true,"length":8},"8":{"track":"t5","slot":8,"name":"Pad 9","is_recording":false,"looping":true,"loop_start":0,"loop_end":8,"start_marker":0,"end_marker":8,"muted":false,"color":5538020,"is_midi_clip":true,"length":8},"9":{"track":"t5","slot":9,"name":"Pad 10","is_recording":false,"looping":true,"loop_start":0,"loop_end":8,"start_marker":0,"end_marker":8,"muted":false,"color":5538020,"is_midi_clip":true,"length":8}}},{"id":"t6","name":"Lead","mute":false,"solo":false,"arm":false,"fired_slot_index":-1,"playing_slot_index":-2,"color":14183652,"has_midi_input":true,"is_foldable":false,"mixer":[["Track Volume",0.85,0,1],["Track Panning",0,-1,1]],"devices":[{"device":"0","name":"Lead Rack","class":"InstrumentGroupDevice","params":[["Device On",1,0,1],["Filter",90,0,127],["Drive",20,0,127],["Space",30,0,127]]}],"clips":{"3":{"track":"t6","slot":3,"name":"Lead 4","is_recording":false,"looping":true,"loop_start":0,"loop_end":8,"start_marker":0,"end_marker":8,"muted":false,"color":14183652,"is_midi_clip":true,"length":8},"7":{"track":"t6","slot":7,"name":"Lead 8","is_recording":false,"looping":true,"loop_start":0,"loop_end":8,"start_marker":0,"end_marker":8,"muted":false,"color":14183652,"is_midi_clip":true,"length":8}}},{"id":"t7","name":"FX","mute":false,"solo":false,"arm":false,"fired_slot_index":-1,"playing_slot_index":-2,"color":16726484,"has_midi_input":true,"is_foldable":false,"mixer":[["Track Volume",0.85,0,1],["Track Panning",0,-1,1]],"devices":[{"device":"0","name":"FX Rack","class":"InstrumentGroupDevice","params":[["Device On",1,0,1],["Filter",90,0,127],["Drive",20,0,127],["Space",30,0,127]]}],"clips":{"2":{"track":"t7","slot":2,"name":"FX 3","is_recording":false,"looping":true,"loop_start":0,"loop_end":8,"start_marker":0,"end_marker":8,"muted":false,"color":16726484,"is_midi_clip":true,"length":8},"4":{"track":"t7","slot":4,"name":"FX 5","is_recording":false,"looping":true,"loop_start":0,"loop_end":8,"start_marker":0,"end_marker":8,"muted":false,"color":16726484,"is_midi_clip":true,"length":8},"6":{"track":"t7","slot":6,"name":"FX 7","is_recording":false,"looping":true,"loop_start":0,"loop_end":8,"start_marker":0,"end_marker":8,"muted":false,"color":16726484,"is_midi_clip":true,"length":8},"9":{"track":"t7","slot":9,"name":"FX 10","is_recording":false,"looping":true,"loop_start":0,"loop_end":8,"start_marker":0,"end_marker":8,"muted":false,"color":16726484,"is_midi_clip":true,"length":8}}}],"listeners":64,"bind_ms":1}
+{"seq":3,"t":1797700001,"beat":0,"e":"song","prop":"is_playing","value":true}
+{"seq":4,"t":1797700001.4,"beat":0.8267,"e":"select","scene":0}
+{"seq":5,"t":1797700001.4,"beat":0.8267,"e":"track","track":"t1","name":"Bass","prop":"fired_slot_index","value":0}
+{"seq":6,"t":1797700001.4,"beat":0.8267,"e":"track","track":"t4","name":"Keys","prop":"fired_slot_index","value":0}
+{"seq":7,"t":1797700001.4,"beat":0.8267,"e":"track","track":"t5","name":"Pad","prop":"fired_slot_index","value":0}
+{"seq":8,"t":1797700001.4,"beat":0.8267,"e":"scene","scene":0,"name":"Intro","triggered":true}
+{"seq":9,"t":1797700002.935,"beat":4,"e":"track","track":"t1","name":"Bass","prop":"fired_slot_index","value":-1}
+{"seq":10,"t":1797700002.935,"beat":4,"e":"track","track":"t1","name":"Bass","prop":"playing_slot_index","value":0}
+{"seq":11,"t":1797700002.935,"beat":4,"e":"track","track":"t4","name":"Keys","prop":"fired_slot_index","value":-1}
+{"seq":12,"t":1797700002.935,"beat":4,"e":"track","track":"t4","name":"Keys","prop":"playing_slot_index","value":0}
+{"seq":13,"t":1797700002.935,"beat":4,"e":"track","track":"t5","name":"Pad","prop":"fired_slot_index","value":-1}
+{"seq":14,"t":1797700002.935,"beat":4,"e":"track","track":"t5","name":"Pad","prop":"playing_slot_index","value":0}
+{"seq":15,"t":1797700002.935,"beat":4,"e":"scene","scene":0,"name":"Intro","triggered":false}
+{"seq":16,"t":1797700005,"beat":8.2667,"e":"select","track":"t1"}
+{"seq":17,"t":1797700005,"beat":8.2667,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":90}
+{"seq":18,"t":1797700005.1,"beat":8.4733,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":89.78}
+{"seq":19,"t":1797700005.2,"beat":8.68,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":89.16}
+{"seq":20,"t":1797700005.3,"beat":8.8867,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":88.15}
+{"seq":21,"t":1797700005.4,"beat":9.0933,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":86.79}
+{"seq":22,"t":1797700005.5,"beat":9.3,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":85.11}
+{"seq":23,"t":1797700005.6,"beat":9.5067,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":83.14}
+{"seq":24,"t":1797700005.7,"beat":9.7133,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":80.9}
+{"seq":25,"t":1797700005.8,"beat":9.92,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":78.42}
+{"seq":26,"t":1797700005.9,"beat":10.1267,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":75.74}
+{"seq":27,"t":1797700006,"beat":10.3333,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":72.89}
+{"seq":28,"t":1797700006.1,"beat":10.54,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":69.89}
+{"seq":29,"t":1797700006.2,"beat":10.7467,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":66.77}
+{"seq":30,"t":1797700006.3,"beat":10.9533,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":63.56}
+{"seq":31,"t":1797700006.4,"beat":11.16,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":60.3}
+{"seq":32,"t":1797700006.5,"beat":11.3667,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":57}
+{"seq":33,"t":1797700006.6,"beat":11.5733,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":53.7}
+{"seq":34,"t":1797700006.7,"beat":11.78,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":50.44}
+{"seq":35,"t":1797700006.8,"beat":11.9867,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":47.23}
+{"seq":36,"t":1797700006.9,"beat":12.1933,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":44.11}
+{"seq":37,"t":1797700007,"beat":12.4,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":41.11}
+{"seq":38,"t":1797700007.1,"beat":12.6067,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":38.26}
+{"seq":39,"t":1797700007.2,"beat":12.8133,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":35.58}
+{"seq":40,"t":1797700007.3,"beat":13.02,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":33.1}
+{"seq":41,"t":1797700007.4,"beat":13.2267,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":30.86}
+{"seq":42,"t":1797700007.5,"beat":13.4333,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":28.89}
+{"seq":43,"t":1797700007.6,"beat":13.64,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":27.21}
+{"seq":44,"t":1797700007.7,"beat":13.8467,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":25.85}
+{"seq":45,"t":1797700007.8,"beat":14.0533,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":24.84}
+{"seq":46,"t":1797700007.9,"beat":14.26,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":24.22}
+{"seq":47,"t":1797700008,"beat":14.4667,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":24}
+{"seq":48,"t":1797700009,"beat":16.5333,"e":"select","scene":1}
+{"seq":49,"t":1797700009,"beat":16.5333,"e":"track","track":"t0","name":"Kick","prop":"fired_slot_index","value":1}
+{"seq":50,"t":1797700009,"beat":16.5333,"e":"track","track":"t1","name":"Bass","prop":"fired_slot_index","value":1}
+{"seq":51,"t":1797700009,"beat":16.5333,"e":"track","track":"t2","name":"Hats","prop":"fired_slot_index","value":1}
+{"seq":52,"t":1797700009,"beat":16.5333,"e":"track","track":"t4","name":"Keys","prop":"fired_slot_index","value":1}
+{"seq":53,"t":1797700009,"beat":16.5333,"e":"track","track":"t5","name":"Pad","prop":"fired_slot_index","value":1}
+{"seq":54,"t":1797700009,"beat":16.5333,"e":"scene","scene":1,"name":"Verse","triggered":true}
+{"seq":55,"t":1797700010.677,"beat":20,"e":"track","track":"t0","name":"Kick","prop":"fired_slot_index","value":-1}
+{"seq":56,"t":1797700010.677,"beat":20,"e":"track","track":"t0","name":"Kick","prop":"playing_slot_index","value":1}
+{"seq":57,"t":1797700010.677,"beat":20,"e":"track","track":"t1","name":"Bass","prop":"fired_slot_index","value":-1}
+{"seq":58,"t":1797700010.677,"beat":20,"e":"track","track":"t1","name":"Bass","prop":"playing_slot_index","value":1}
+{"seq":59,"t":1797700010.677,"beat":20,"e":"track","track":"t2","name":"Hats","prop":"fired_slot_index","value":-1}
+{"seq":60,"t":1797700010.677,"beat":20,"e":"track","track":"t2","name":"Hats","prop":"playing_slot_index","value":1}
+{"seq":61,"t":1797700010.677,"beat":20,"e":"track","track":"t4","name":"Keys","prop":"fired_slot_index","value":-1}
+{"seq":62,"t":1797700010.677,"beat":20,"e":"track","track":"t4","name":"Keys","prop":"playing_slot_index","value":1}
+{"seq":63,"t":1797700010.677,"beat":20,"e":"track","track":"t5","name":"Pad","prop":"fired_slot_index","value":-1}
+{"seq":64,"t":1797700010.677,"beat":20,"e":"track","track":"t5","name":"Pad","prop":"playing_slot_index","value":1}
+{"seq":65,"t":1797700010.677,"beat":20,"e":"scene","scene":1,"name":"Verse","triggered":false}
+{"seq":66,"t":1797700012,"beat":22.7333,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":24}
+{"seq":67,"t":1797700012.1,"beat":22.94,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":24.44}
+{"seq":68,"t":1797700012.2,"beat":23.1467,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":25.71}
+{"seq":69,"t":1797700012.3,"beat":23.3533,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":27.74}
+{"seq":70,"t":1797700012.4,"beat":23.56,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":30.45}
+{"seq":71,"t":1797700012.5,"beat":23.7667,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":33.78}
+{"seq":72,"t":1797700012.6,"beat":23.9733,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":37.64}
+{"seq":73,"t":1797700012.7,"beat":24.18,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":41.98}
+{"seq":74,"t":1797700012.8,"beat":24.3867,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":46.72}
+{"seq":75,"t":1797700012.9,"beat":24.5933,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":51.78}
+{"seq":76,"t":1797700013,"beat":24.8,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":57.09}
+{"seq":77,"t":1797700013.1,"beat":25.0067,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":62.58}
+{"seq":78,"t":1797700013.2,"beat":25.2133,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":68.18}
+{"seq":79,"t":1797700013.3,"beat":25.42,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":73.82}
+{"seq":80,"t":1797700013.4,"beat":25.6267,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":79.42}
+{"seq":81,"t":1797700013.5,"beat":25.8333,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":84.91}
+{"seq":82,"t":1797700013.6,"beat":26.04,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":90.22}
+{"seq":83,"t":1797700013.7,"beat":26.2467,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":95.28}
+{"seq":84,"t":1797700013.8,"beat":26.4533,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":100.02}
+{"seq":85,"t":1797700013.9,"beat":26.66,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":104.36}
+{"seq":86,"t":1797700014,"beat":26.8667,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":108.22}
+{"seq":87,"t":1797700014.1,"beat":27.0733,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":111.55}
+{"seq":88,"t":1797700014.2,"beat":27.28,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":114.26}
+{"seq":89,"t":1797700014.3,"beat":27.4867,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":116.29}
+{"seq":90,"t":1797700014.4,"beat":27.6933,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":117.56}
+{"seq":91,"t":1797700014.5,"beat":27.9,"e":"param","track":"t1","device":"0","device_name":"Bass Rack","param":"Filter","value":118}
+{"seq":92,"t":1797700015.5,"beat":29.9667,"e":"select","track":"t6"}
+{"seq":93,"t":1797700015.5,"beat":29.9667,"e":"track","track":"t6","name":"Lead","prop":"fired_slot_index","value":3}
+{"seq":94,"t":1797700016.484,"beat":32,"e":"track","track":"t6","name":"Lead","prop":"fired_slot_index","value":-1}
+{"seq":95,"t":1797700016.484,"beat":32,"e":"track","track":"t6","name":"Lead","prop":"playing_slot_index","value":3}
+{"seq":96,"t":1797700019,"beat":37.2,"e":"param","track":"t6","device":"0","device_name":"Lead Rack","param":"Space","value":30}
+{"seq":97,"t":1797700019.1,"beat":37.4067,"e":"param","track":"t6","device":"0","device_name":"Lead Rack","param":"Space","value":30.54}
+{"seq":98,"t":1797700019.2,"beat":37.6133,"e":"param","track":"t6","device":"0","device_name":"Lead Rack","param":"Space","value":32.1}
+{"seq":99,"t":1797700019.3,"beat":37.82,"e":"param","track":"t6","device":"0","device_name":"Lead Rack","param":"Space","value":34.56}
+{"seq":100,"t":1797700019.4,"beat":38.0267,"e":"param","track":"t6","device":"0","device_name":"Lead Rack","param":"Space","value":37.8}
+{"seq":101,"t":1797700019.5,"beat":38.2333,"e":"param","track":"t6","device":"0","device_name":"Lead Rack","param":"Space","value":41.72}
+{"seq":102,"t":1797700019.6,"beat":38.44,"e":"param","track":"t6","device":"0","device_name":"Lead Rack","param":"Space","value":46.2}
+{"seq":103,"t":1797700019.7,"beat":38.6467,"e":"param","track":"t6","device":"0","device_name":"Lead Rack","param":"Space","value":51.13}
+{"seq":104,"t":1797700019.8,"beat":38.8533,"e":"param","track":"t6","device":"0","device_name":"Lead Rack","param":"Space","value":56.4}
+{"seq":105,"t":1797700019.9,"beat":39.06,"e":"param","track":"t6","device":"0","device_name":"Lead Rack","param":"Space","value":61.89}
+{"seq":106,"t":1797700020,"beat":39.2667,"e":"param","track":"t6","device":"0","device_name":"Lead Rack","param":"Space","value":67.5}
+{"seq":107,"t":1797700020.1,"beat":39.4733,"e":"param","track":"t6","device":"0","device_name":"Lead Rack","param":"Space","value":73.11}
+{"seq":108,"t":1797700020.2,"beat":39.68,"e":"param","track":"t6","device":"0","device_name":"Lead Rack","param":"Space","value":78.6}
+{"seq":109,"t":1797700020.3,"beat":39.8867,"e":"param","track":"t6","device":"0","device_name":"Lead Rack","param":"Space","value":83.87}
+{"seq":110,"t":1797700020.4,"beat":40.0933,"e":"param","track":"t6","device":"0","device_name":"Lead Rack","param":"Space","value":88.8}
+{"seq":111,"t":1797700020.5,"beat":40.3,"e":"param","track":"t6","device":"0","device_name":"Lead Rack","param":"Space","value":93.28}
+{"seq":112,"t":1797700020.6,"beat":40.5067,"e":"param","track":"t6","device":"0","device_name":"Lead Rack","param":"Space","value":97.2}
+{"seq":113,"t":1797700020.7,"beat":40.7133,"e":"param","track":"t6","device":"0","device_name":"Lead Rack","param":"Space","value":100.44}
+{"seq":114,"t":1797700020.8,"beat":40.92,"e":"param","track":"t6","device":"0","device_name":"Lead Rack","param":"Space","value":102.9}
+{"seq":115,"t":1797700020.9,"beat":41.1267,"e":"param","track":"t6","device":"0","device_name":"Lead Rack","param":"Space","value":104.46}
+{"seq":116,"t":1797700021,"beat":41.3333,"e":"param","track":"t6","device":"0","device_name":"Lead Rack","param":"Space","value":105}
+{"seq":117,"t":1797700021.1,"beat":41.54,"e":"param","track":"t6","device":"mixer","device_name":"Mixer","param":"Track Volume","value":0.85}
+{"seq":118,"t":1797700021.2,"beat":41.7467,"e":"param","track":"t6","device":"mixer","device_name":"Mixer","param":"Track Volume","value":0.85}
+{"seq":119,"t":1797700021.3,"beat":41.9533,"e":"param","track":"t6","device":"mixer","device_name":"Mixer","param":"Track Volume","value":0.84}
+{"seq":120,"t":1797700021.4,"beat":42.16,"e":"param","track":"t6","device":"mixer","device_name":"Mixer","param":"Track Volume","value":0.82}
+{"seq":121,"t":1797700021.5,"beat":42.3667,"e":"param","track":"t6","device":"mixer","device_name":"Mixer","param":"Track Volume","value":0.81}
+{"seq":122,"t":1797700021.6,"beat":42.5733,"e":"param","track":"t6","device":"mixer","device_name":"Mixer","param":"Track Volume","value":0.79}
+{"seq":123,"t":1797700021.7,"beat":42.78,"e":"param","track":"t6","device":"mixer","device_name":"Mixer","param":"Track Volume","value":0.76}
+{"seq":124,"t":1797700021.8,"beat":42.9867,"e":"param","track":"t6","device":"mixer","device_name":"Mixer","param":"Track Volume","value":0.74}
+{"seq":125,"t":1797700021.9,"beat":43.1933,"e":"param","track":"t6","device":"mixer","device_name":"Mixer","param":"Track Volume","value":0.71}
+{"seq":126,"t":1797700022,"beat":43.4,"e":"param","track":"t6","device":"mixer","device_name":"Mixer","param":"Track Volume","value":0.69}
+{"seq":127,"t":1797700022.1,"beat":43.6067,"e":"param","track":"t6","device":"mixer","device_name":"Mixer","param":"Track Volume","value":0.66}
+{"seq":128,"t":1797700022.2,"beat":43.8133,"e":"param","track":"t6","device":"mixer","device_name":"Mixer","param":"Track Volume","value":0.64}
+{"seq":129,"t":1797700022.3,"beat":44.02,"e":"param","track":"t6","device":"mixer","device_name":"Mixer","param":"Track Volume","value":0.63}
+{"seq":130,"t":1797700022.4,"beat":44.2267,"e":"param","track":"t6","device":"mixer","device_name":"Mixer","param":"Track Volume","value":0.61}
+{"seq":131,"t":1797700022.5,"beat":44.4333,"e":"param","track":"t6","device":"mixer","device_name":"Mixer","param":"Track Volume","value":0.6}
+{"seq":132,"t":1797700022.6,"beat":44.64,"e":"param","track":"t6","device":"mixer","device_name":"Mixer","param":"Track Volume","value":0.6}
+{"seq":133,"t":1797700023.5,"beat":46.5,"e":"select","scene":2}
+{"seq":134,"t":1797700023.5,"beat":46.5,"e":"track","track":"t0","name":"Kick","prop":"fired_slot_index","value":2}
+{"seq":135,"t":1797700023.5,"beat":46.5,"e":"track","track":"t1","name":"Bass","prop":"fired_slot_index","value":2}
+{"seq":136,"t":1797700023.5,"beat":46.5,"e":"track","track":"t2","name":"Hats","prop":"fired_slot_index","value":2}
+{"seq":137,"t":1797700023.5,"beat":46.5,"e":"track","track":"t3","name":"Perc","prop":"fired_slot_index","value":2}
+{"seq":138,"t":1797700023.5,"beat":46.5,"e":"track","track":"t7","name":"FX","prop":"fired_slot_index","value":2}
+{"seq":139,"t":1797700023.5,"beat":46.5,"e":"scene","scene":2,"name":"Build","triggered":true}
+{"seq":140,"t":1797700024.226,"beat":48,"e":"track","track":"t0","name":"Kick","prop":"fired_slot_index","value":-1}
+{"seq":141,"t":1797700024.226,"beat":48,"e":"track","track":"t0","name":"Kick","prop":"playing_slot_index","value":2}
+{"seq":142,"t":1797700024.226,"beat":48,"e":"track","track":"t1","name":"Bass","prop":"fired_slot_index","value":-1}
+{"seq":143,"t":1797700024.226,"beat":48,"e":"track","track":"t1","name":"Bass","prop":"playing_slot_index","value":2}
+{"seq":144,"t":1797700024.226,"beat":48,"e":"track","track":"t2","name":"Hats","prop":"fired_slot_index","value":-1}
+{"seq":145,"t":1797700024.226,"beat":48,"e":"track","track":"t2","name":"Hats","prop":"playing_slot_index","value":2}
+{"seq":146,"t":1797700024.226,"beat":48,"e":"track","track":"t3","name":"Perc","prop":"fired_slot_index","value":-1}
+{"seq":147,"t":1797700024.226,"beat":48,"e":"track","track":"t3","name":"Perc","prop":"playing_slot_index","value":2}
+{"seq":148,"t":1797700024.226,"beat":48,"e":"track","track":"t4","name":"Keys","prop":"playing_slot_index","value":-2}
+{"seq":149,"t":1797700024.226,"beat":48,"e":"track","track":"t5","name":"Pad","prop":"playing_slot_index","value":-2}
+{"seq":150,"t":1797700024.226,"beat":48,"e":"track","track":"t6","name":"Lead","prop":"playing_slot_index","value":-2}
+{"seq":151,"t":1797700024.226,"beat":48,"e":"track","track":"t7","name":"FX","prop":"fired_slot_index","value":-1}
+{"seq":152,"t":1797700024.226,"beat":48,"e":"track","track":"t7","name":"FX","prop":"playing_slot_index","value":2}
+{"seq":153,"t":1797700024.226,"beat":48,"e":"scene","scene":2,"name":"Build","triggered":false}
+{"seq":154,"t":1797700027,"beat":53.7333,"e":"select","track":"t4"}
+{"seq":155,"t":1797700027,"beat":53.7333,"e":"track","track":"t4","name":"Keys","prop":"arm","value":true}
+{"seq":156,"t":1797700028,"beat":55.8,"e":"track","track":"t4","name":"Keys","prop":"fired_slot_index","value":2}
+{"seq":157,"t":1797700028,"beat":55.8,"e":"song","prop":"session_record","value":true}
+{"seq":158,"t":1797700028.097,"beat":56,"e":"track","track":"t4","name":"Keys","prop":"fired_slot_index","value":-1}
+{"seq":159,"t":1797700028.097,"beat":56,"e":"clip_added","track":"t4","slot":2,"name":"","is_recording":true,"looping":true,"loop_start":0,"loop_end":63072000,"start_marker":0,"end_marker":4,"muted":false,"color":1698303,"is_midi_clip":true,"length":8}
+{"seq":160,"t":1797700028.097,"beat":56,"e":"track","track":"t4","name":"Keys","prop":"playing_slot_index","value":2}
+{"seq":161,"t":1797700031.968,"beat":64,"e":"clip","track":"t4","slot":2,"name":"","is_recording":false,"looping":true,"loop_start":0,"loop_end":8,"start_marker":0,"end_marker":8,"muted":false,"color":1698303,"is_midi_clip":true,"length":8}
+{"seq":162,"t":1797700031.968,"beat":64,"e":"song","prop":"session_record","value":false}
+{"seq":163,"t":1797700033.168,"beat":66.48,"e":"notes","track":"t4","slot":2,"clip":"","notes":[[57,0,0.5,96,false],[60,0.5,0.25,101,false],[64,1,1,88,false],[67,4,2,90,false]]}
+{"seq":164,"t":1797700033.168,"beat":66.48,"e":"track","track":"t4","name":"Keys","prop":"arm","value":false}
+{"seq":165,"t":1797700036,"beat":72.3333,"e":"select","scene":3}
+{"seq":166,"t":1797700036,"beat":72.3333,"e":"track","track":"t0","name":"Kick","prop":"fired_slot_index","value":3}
+{"seq":167,"t":1797700036,"beat":72.3333,"e":"track","track":"t1","name":"Bass","prop":"fired_slot_index","value":3}
+{"seq":168,"t":1797700036,"beat":72.3333,"e":"track","track":"t2","name":"Hats","prop":"fired_slot_index","value":3}
+{"seq":169,"t":1797700036,"beat":72.3333,"e":"track","track":"t3","name":"Perc","prop":"fired_slot_index","value":3}
+{"seq":170,"t":1797700036,"beat":72.3333,"e":"track","track":"t6","name":"Lead","prop":"fired_slot_index","value":3}
+{"seq":171,"t":1797700036,"beat":72.3333,"e":"scene","scene":3,"name":"Drop","triggered":true}
+{"seq":172,"t":1797700037.774,"beat":76,"e":"track","track":"t0","name":"Kick","prop":"fired_slot_index","value":-1}
+{"seq":173,"t":1797700037.774,"beat":76,"e":"track","track":"t0","name":"Kick","prop":"playing_slot_index","value":3}
+{"seq":174,"t":1797700037.774,"beat":76,"e":"track","track":"t1","name":"Bass","prop":"fired_slot_index","value":-1}
+{"seq":175,"t":1797700037.774,"beat":76,"e":"track","track":"t1","name":"Bass","prop":"playing_slot_index","value":3}
+{"seq":176,"t":1797700037.774,"beat":76,"e":"track","track":"t2","name":"Hats","prop":"fired_slot_index","value":-1}
+{"seq":177,"t":1797700037.774,"beat":76,"e":"track","track":"t2","name":"Hats","prop":"playing_slot_index","value":3}
+{"seq":178,"t":1797700037.774,"beat":76,"e":"track","track":"t3","name":"Perc","prop":"fired_slot_index","value":-1}
+{"seq":179,"t":1797700037.774,"beat":76,"e":"track","track":"t3","name":"Perc","prop":"playing_slot_index","value":3}
+{"seq":180,"t":1797700037.774,"beat":76,"e":"track","track":"t4","name":"Keys","prop":"playing_slot_index","value":-2}
+{"seq":181,"t":1797700037.774,"beat":76,"e":"track","track":"t6","name":"Lead","prop":"fired_slot_index","value":-1}
+{"seq":182,"t":1797700037.774,"beat":76,"e":"track","track":"t6","name":"Lead","prop":"playing_slot_index","value":3}
+{"seq":183,"t":1797700037.774,"beat":76,"e":"track","track":"t7","name":"FX","prop":"playing_slot_index","value":-2}
+{"seq":184,"t":1797700037.774,"beat":76,"e":"scene","scene":3,"name":"Drop","triggered":false}
+{"seq":185,"t":1797700039,"beat":78.5333,"e":"select","track":"t0"}
+{"seq":186,"t":1797700039,"beat":78.5333,"e":"param","track":"t0","device":"0","device_name":"Kick Rack","param":"Drive","value":20}
+{"seq":187,"t":1797700039.1,"beat":78.74,"e":"param","track":"t0","device":"0","device_name":"Kick Rack","param":"Drive","value":20.55}
+{"seq":188,"t":1797700039.2,"beat":78.9467,"e":"param","track":"t0","device":"0","device_name":"Kick Rack","param":"Drive","value":22.13}
+{"seq":189,"t":1797700039.3,"beat":79.1533,"e":"param","track":"t0","device":"0","device_name":"Kick Rack","param":"Drive","value":24.62}
+{"seq":190,"t":1797700039.4,"beat":79.36,"e":"param","track":"t0","device":"0","device_name":"Kick Rack","param":"Drive","value":27.9}
+{"seq":191,"t":1797700039.5,"beat":79.5667,"e":"param","track":"t0","device":"0","device_name":"Kick Rack","param":"Drive","value":31.88}
+{"seq":192,"t":1797700039.6,"beat":79.7733,"e":"param","track":"t0","device":"0","device_name":"Kick Rack","param":"Drive","value":36.42}
+{"seq":193,"t":1797700039.7,"beat":79.98,"e":"param","track":"t0","device":"0","device_name":"Kick Rack","param":"Drive","value":41.41}
+{"seq":194,"t":1797700039.8,"beat":80.1867,"e":"param","track":"t0","device":"0","device_name":"Kick Rack","param":"Drive","value":46.75}
+{"seq":195,"t":1797700039.9,"beat":80.3933,"e":"param","track":"t0","device":"0","device_name":"Kick Rack","param":"Drive","value":52.32}
+{"seq":196,"t":1797700040,"beat":80.6,"e":"param","track":"t0","device":"0","device_name":"Kick Rack","param":"Drive","value":58}
+{"seq":197,"t":1797700040.1,"beat":80.8067,"e":"param","track":"t0","device":"0","device_name":"Kick Rack","param":"Drive","value":63.68}
+{"seq":198,"t":1797700040.2,"beat":81.0133,"e":"param","track":"t0","device":"0","device_name":"Kick Rack","param":"Drive","value":69.25}
+{"seq":199,"t":1797700040.3,"beat":81.22,"e":"param","track":"t0","device":"0","device_name":"Kick Rack","param":"Drive","value":74.59}
+{"seq":200,"t":1797700040.4,"beat":81.4267,"e":"param","track":"t0","device":"0","device_name":"Kick Rack","param":"Drive","value":79.58}
+{"seq":201,"t":1797700040.5,"beat":81.6333,"e":"param","track":"t0","device":"0","device_name":"Kick Rack","param":"Drive","value":84.13}
+{"seq":202,"t":1797700040.6,"beat":81.84,"e":"param","track":"t0","device":"0","device_name":"Kick Rack","param":"Drive","value":88.1}
+{"seq":203,"t":1797700040.7,"beat":82.0467,"e":"param","track":"t0","device":"0","device_name":"Kick Rack","param":"Drive","value":91.38}
+{"seq":204,"t":1797700040.8,"beat":82.2533,"e":"param","track":"t0","device":"0","device_name":"Kick Rack","param":"Drive","value":93.87}
+{"seq":205,"t":1797700040.9,"beat":82.46,"e":"param","track":"t0","device":"0","device_name":"Kick Rack","param":"Drive","value":95.45}
+{"seq":206,"t":1797700041,"beat":82.6667,"e":"param","track":"t0","device":"0","device_name":"Kick Rack","param":"Drive","value":96}
+{"seq":207,"t":1797700041.1,"beat":82.8733,"e":"param","track":"t3","device":"0","device_name":"Perc Rack","param":"Filter","value":90}
+{"seq":208,"t":1797700041.2,"beat":83.08,"e":"param","track":"t3","device":"0","device_name":"Perc Rack","param":"Filter","value":89.64}
+{"seq":209,"t":1797700041.3,"beat":83.2867,"e":"param","track":"t3","device":"0","device_name":"Perc Rack","param":"Filter","value":88.6}
+{"seq":210,"t":1797700041.4,"beat":83.4933,"e":"param","track":"t3","device":"0","device_name":"Perc Rack","param":"Filter","value":86.96}
+{"seq":211,"t":1797700041.5,"beat":83.7,"e":"param","track":"t3","device":"0","device_name":"Perc Rack","param":"Filter","value":84.8}
+{"seq":212,"t":1797700041.6,"beat":83.9067,"e":"param","track":"t3","device":"0","device_name":"Perc Rack","param":"Filter","value":82.19}
+{"seq":213,"t":1797700041.7,"beat":84.1133,"e":"param","track":"t3","device":"0","device_name":"Perc Rack","param":"Filter","value":79.2}
+{"seq":214,"t":1797700041.8,"beat":84.32,"e":"param","track":"t3","device":"0","device_name":"Perc Rack","param":"Filter","value":75.91}
+{"seq":215,"t":1797700041.9,"beat":84.5267,"e":"param","track":"t3","device":"0","device_name":"Perc Rack","param":"Filter","value":72.4}
+{"seq":216,"t":1797700042,"beat":84.7333,"e":"param","track":"t3","device":"0","device_name":"Perc Rack","param":"Filter","value":68.74}
+{"seq":217,"t":1797700042.1,"beat":84.94,"e":"param","track":"t3","device":"0","device_name":"Perc Rack","param":"Filter","value":65}
+{"seq":218,"t":1797700042.2,"beat":85.1467,"e":"param","track":"t3","device":"0","device_name":"Perc Rack","param":"Filter","value":61.26}
+{"seq":219,"t":1797700042.3,"beat":85.3533,"e":"param","track":"t3","device":"0","device_name":"Perc Rack","param":"Filter","value":57.6}
+{"seq":220,"t":1797700042.4,"beat":85.56,"e":"param","track":"t3","device":"0","device_name":"Perc Rack","param":"Filter","value":54.09}
+{"seq":221,"t":1797700042.5,"beat":85.7667,"e":"param","track":"t3","device":"0","device_name":"Perc Rack","param":"Filter","value":50.8}
+{"seq":222,"t":1797700042.6,"beat":85.9733,"e":"param","track":"t3","device":"0","device_name":"Perc Rack","param":"Filter","value":47.81}
+{"seq":223,"t":1797700042.7,"beat":86.18,"e":"param","track":"t3","device":"0","device_name":"Perc Rack","param":"Filter","value":45.2}
+{"seq":224,"t":1797700042.8,"beat":86.3867,"e":"param","track":"t3","device":"0","device_name":"Perc Rack","param":"Filter","value":43.04}
+{"seq":225,"t":1797700042.9,"beat":86.5933,"e":"param","track":"t3","device":"0","device_name":"Perc Rack","param":"Filter","value":41.4}
+{"seq":226,"t":1797700043,"beat":86.8,"e":"param","track":"t3","device":"0","device_name":"Perc Rack","param":"Filter","value":40.36}
+{"seq":227,"t":1797700043.1,"beat":87.0067,"e":"param","track":"t3","device":"0","device_name":"Perc Rack","param":"Filter","value":40}
+{"seq":228,"t":1797700044,"beat":88.8667,"e":"song","prop":"metronome","value":true}
+{"seq":229,"t":1797700044,"beat":88.8667,"e":"select","scene":4}
+{"seq":230,"t":1797700044,"beat":88.8667,"e":"track","track":"t5","name":"Pad","prop":"fired_slot_index","value":4}
+{"seq":231,"t":1797700044,"beat":88.8667,"e":"track","track":"t7","name":"FX","prop":"fired_slot_index","value":4}
+{"seq":232,"t":1797700044,"beat":88.8667,"e":"scene","scene":4,"name":"Break","triggered":true}
+{"seq":233,"t":1797700045.516,"beat":92,"e":"track","track":"t0","name":"Kick","prop":"playing_slot_index","value":-2}
+{"seq":234,"t":1797700045.516,"beat":92,"e":"track","track":"t1","name":"Bass","prop":"playing_slot_index","value":-2}
+{"seq":235,"t":1797700045.516,"beat":92,"e":"track","track":"t2","name":"Hats","prop":"playing_slot_index","value":-2}
+{"seq":236,"t":1797700045.516,"beat":92,"e":"track","track":"t3","name":"Perc","prop":"playing_slot_index","value":-2}
+{"seq":237,"t":1797700045.516,"beat":92,"e":"track","track":"t5","name":"Pad","prop":"fired_slot_index","value":-1}
+{"seq":238,"t":1797700045.516,"beat":92,"e":"track","track":"t5","name":"Pad","prop":"playing_slot_index","value":4}
+{"seq":239,"t":1797700045.516,"beat":92,"e":"track","track":"t6","name":"Lead","prop":"playing_slot_index","value":-2}
+{"seq":240,"t":1797700045.516,"beat":92,"e":"track","track":"t7","name":"FX","prop":"fired_slot_index","value":-1}
+{"seq":241,"t":1797700045.516,"beat":92,"e":"track","track":"t7","name":"FX","prop":"playing_slot_index","value":4}
+{"seq":242,"t":1797700045.516,"beat":92,"e":"scene","scene":4,"name":"Break","triggered":false}
+{"seq":243,"t":1797700046.5,"beat":94.0333,"e":"song","prop":"metronome","value":false}
+{"seq":244,"t":1797700046.5,"beat":94.0333,"e":"track","track":"t7","name":"FX","prop":"mute","value":true}
+{"seq":245,"t":1797700048,"beat":97.1333,"e":"param","track":"t5","device":"0","device_name":"Pad Rack","param":"Space","value":30}
+{"seq":246,"t":1797700048.1,"beat":97.34,"e":"param","track":"t5","device":"0","device_name":"Pad Rack","param":"Space","value":30.42}
+{"seq":247,"t":1797700048.2,"beat":97.5467,"e":"param","track":"t5","device":"0","device_name":"Pad Rack","param":"Space","value":31.64}
+{"seq":248,"t":1797700048.3,"beat":97.7533,"e":"param","track":"t5","device":"0","device_name":"Pad Rack","param":"Space","value":33.58}
+{"seq":249,"t":1797700048.4,"beat":97.96,"e":"param","track":"t5","device":"0","device_name":"Pad Rack","param":"Space","value":36.17}
+{"seq":250,"t":1797700048.5,"beat":98.1667,"e":"param","track":"t5","device":"0","device_name":"Pad Rack","param":"Space","value":39.36}
+{"seq":251,"t":1797700048.6,"beat":98.3733,"e":"param","track":"t5","device":"0","device_name":"Pad Rack","param":"Space","value":43.06}
+{"seq":252,"t":1797700048.7,"beat":98.58,"e":"param","track":"t5","device":"0","device_name":"Pad Rack","param":"Space","value":47.22}
+{"seq":253,"t":1797700048.8,"beat":98.7867,"e":"param","track":"t5","device":"0","device_name":"Pad Rack","param":"Space","value":51.75}
+{"seq":254,"t":1797700048.9,"beat":98.9933,"e":"param","track":"t5","device":"0","device_name":"Pad Rack","param":"Space","value":56.59}
+{"seq":255,"t":1797700049,"beat":99.2,"e":"param","track":"t5","device":"0","device_name":"Pad Rack","param":"Space","value":61.68}
+{"seq":256,"t":1797700049.1,"beat":99.4067,"e":"param","track":"t5","device":"0","device_name":"Pad Rack","param":"Space","value":66.94}
+{"seq":257,"t":1797700049.2,"beat":99.6133,"e":"param","track":"t5","device":"0","device_name":"Pad Rack","param":"Space","value":72.3}
+{"seq":258,"t":1797700049.3,"beat":99.82,"e":"param","track":"t5","device":"0","device_name":"Pad Rack","param":"Space","value":77.7}
+{"seq":259,"t":1797700049.4,"beat":100.0267,"e":"param","track":"t5","device":"0","device_name":"Pad Rack","param":"Space","value":83.06}
+{"seq":260,"t":1797700049.5,"beat":100.2333,"e":"param","track":"t5","device":"0","device_name":"Pad Rack","param":"Space","value":88.32}
+{"seq":261,"t":1797700049.6,"beat":100.44,"e":"param","track":"t5","device":"0","device_name":"Pad Rack","param":"Space","value":93.41}
+{"seq":262,"t":1797700049.7,"beat":100.6467,"e":"param","track":"t5","device":"0","device_name":"Pad Rack","param":"Space","value":98.25}
+{"seq":263,"t":1797700049.8,"beat":100.8533,"e":"param","track":"t5","device":"0","device_name":"Pad Rack","param":"Space","value":102.78}
+{"seq":264,"t":1797700049.9,"beat":101.06,"e":"param","track":"t5","device":"0","device_name":"Pad Rack","param":"Space","value":106.94}
+{"seq":265,"t":1797700050,"beat":101.2667,"e":"param","track":"t5","device":"0","device_name":"Pad Rack","param":"Space","value":110.64}
+{"seq":266,"t":1797700050.1,"beat":101.4733,"e":"param","track":"t5","device":"0","device_name":"Pad Rack","param":"Space","value":113.83}
+{"seq":267,"t":1797700050.2,"beat":101.68,"e":"param","track":"t5","device":"0","device_name":"Pad Rack","param":"Space","value":116.42}
+{"seq":268,"t":1797700050.3,"beat":101.8867,"e":"param","track":"t5","device":"0","device_name":"Pad Rack","param":"Space","value":118.36}
+{"seq":269,"t":1797700050.4,"beat":102.0933,"e":"param","track":"t5","device":"0","device_name":"Pad Rack","param":"Space","value":119.58}
+{"seq":270,"t":1797700050.5,"beat":102.3,"e":"param","track":"t5","device":"0","device_name":"Pad Rack","param":"Space","value":120}
+{"seq":271,"t":1797700051.5,"beat":104.3667,"e":"track","track":"t7","name":"FX","prop":"mute","value":false}
+{"seq":272,"t":1797700051.5,"beat":104.3667,"e":"select","scene":8}
+{"seq":273,"t":1797700051.5,"beat":104.3667,"e":"track","track":"t3","name":"Perc","prop":"fired_slot_index","value":8}
+{"seq":274,"t":1797700051.5,"beat":104.3667,"e":"track","track":"t4","name":"Keys","prop":"fired_slot_index","value":8}
+{"seq":275,"t":1797700051.5,"beat":104.3667,"e":"track","track":"t5","name":"Pad","prop":"fired_slot_index","value":8}
+{"seq":276,"t":1797700051.5,"beat":104.3667,"e":"scene","scene":8,"name":"Bridge","triggered":true}
+{"seq":277,"t":1797700053.258,"beat":108,"e":"track","track":"t3","name":"Perc","prop":"fired_slot_index","value":-1}
+{"seq":278,"t":1797700053.258,"beat":108,"e":"track","track":"t3","name":"Perc","prop":"playing_slot_index","value":8}
+{"seq":279,"t":1797700053.258,"beat":108,"e":"track","track":"t4","name":"Keys","prop":"fired_slot_index","value":-1}
+{"seq":280,"t":1797700053.258,"beat":108,"e":"track","track":"t4","name":"Keys","prop":"playing_slot_index","value":8}
+{"seq":281,"t":1797700053.258,"beat":108,"e":"track","track":"t5","name":"Pad","prop":"fired_slot_index","value":-1}
+{"seq":282,"t":1797700053.258,"beat":108,"e":"track","track":"t5","name":"Pad","prop":"playing_slot_index","value":8}
+{"seq":283,"t":1797700053.258,"beat":108,"e":"track","track":"t7","name":"FX","prop":"playing_slot_index","value":-2}
+{"seq":284,"t":1797700053.258,"beat":108,"e":"scene","scene":8,"name":"Bridge","triggered":false}
+{"seq":285,"t":1797700055,"beat":111.6,"e":"param","track":"t5","device":"0","device_name":"Pad Rack","param":"Filter","value":90}
+{"seq":286,"t":1797700055.1,"beat":111.8067,"e":"param","track":"t5","device":"0","device_name":"Pad Rack","param":"Filter","value":89.49}
+{"seq":287,"t":1797700055.2,"beat":112.0133,"e":"param","track":"t5","device":"0","device_name":"Pad Rack","param":"Filter","value":88.04}
+{"seq":288,"t":1797700055.3,"beat":112.22,"e":"param","track":"t5","device":"0","device_name":"Pad Rack","param":"Filter","value":85.75}
+{"seq":289,"t":1797700055.4,"beat":112.4267,"e":"param","track":"t5","device":"0","device_name":"Pad Rack","param":"Filter","value":82.72}
+{"seq":290,"t":1797700055.5,"beat":112.6333,"e":"param","track":"t5","device":"0","device_name":"Pad Rack","param":"Filter","value":79.06}
+{"seq":291,"t":1797700055.6,"beat":112.84,"e":"param","track":"t5","device":"0","device_name":"Pad Rack","param":"Filter","value":74.88}
+{"seq":292,"t":1797700055.7,"beat":113.0467,"e":"param","track":"t5","device":"0","device_name":"Pad Rack","param":"Filter","value":70.28}
+{"seq":293,"t":1797700055.8,"beat":113.2533,"e":"param","track":"t5","device":"0","device_name":"Pad Rack","param":"Filter","value":65.36}
+{"seq":294,"t":1797700055.9,"beat":113.46,"e":"param","track":"t5","device":"0","device_name":"Pad Rack","param":"Filter","value":60.23}
+{"seq":295,"t":1797700056,"beat":113.6667,"e":"param","track":"t5","device":"0","device_name":"Pad Rack","param":"Filter","value":55}
+{"seq":296,"t":1797700056.1,"beat":113.8733,"e":"param","track":"t5","device":"0","device_name":"Pad Rack","param":"Filter","value":49.77}
+{"seq":297,"t":1797700056.2,"beat":114.08,"e":"param","track":"t5","device":"0","device_name":"Pad Rack","param":"Filter","value":44.64}
+{"seq":298,"t":1797700056.3,"beat":114.2867,"e":"param","track":"t5","device":"0","device_name":"Pad Rack","param":"Filter","value":39.72}
+{"seq":299,"t":1797700056.4,"beat":114.4933,"e":"param","track":"t5","device":"0","device_name":"Pad Rack","param":"Filter","value":35.12}
+{"seq":300,"t":1797700056.5,"beat":114.7,"e":"param","track":"t5","device":"0","device_name":"Pad Rack","param":"Filter","value":30.94}
+{"seq":301,"t":1797700056.6,"beat":114.9067,"e":"param","track":"t5","device":"0","device_name":"Pad Rack","param":"Filter","value":27.28}
+{"seq":302,"t":1797700056.7,"beat":115.1133,"e":"param","track":"t5","device":"0","device_name":"Pad Rack","param":"Filter","value":24.25}
+{"seq":303,"t":1797700056.8,"beat":115.32,"e":"param","track":"t5","device":"0","device_name":"Pad Rack","param":"Filter","value":21.96}
+{"seq":304,"t":1797700056.9,"beat":115.5267,"e":"param","track":"t5","device":"0","device_name":"Pad Rack","param":"Filter","value":20.51}
+{"seq":305,"t":1797700057,"beat":115.7333,"e":"param","track":"t5","device":"0","device_name":"Pad Rack","param":"Filter","value":20}
+{"seq":306,"t":1797700058,"beat":117.8,"e":"select","scene":9}
+{"seq":307,"t":1797700058,"beat":117.8,"e":"track","track":"t0","name":"Kick","prop":"fired_slot_index","value":9}
+{"seq":308,"t":1797700058,"beat":117.8,"e":"track","track":"t4","name":"Keys","prop":"fired_slot_index","value":9}
+{"seq":309,"t":1797700058,"beat":117.8,"e":"track","track":"t5","name":"Pad","prop":"fired_slot_index","value":9}
+{"seq":310,"t":1797700058,"beat":117.8,"e":"track","track":"t7","name":"FX","prop":"fired_slot_index","value":9}
+{"seq":311,"t":1797700058,"beat":117.8,"e":"scene","scene":9,"name":"Outro","triggered":true}
+{"seq":312,"t":1797700059.065,"beat":120,"e":"track","track":"t0","name":"Kick","prop":"fired_slot_index","value":-1}
+{"seq":313,"t":1797700059.065,"beat":120,"e":"track","track":"t0","name":"Kick","prop":"playing_slot_index","value":9}
+{"seq":314,"t":1797700059.065,"beat":120,"e":"track","track":"t3","name":"Perc","prop":"playing_slot_index","value":-2}
+{"seq":315,"t":1797700059.065,"beat":120,"e":"track","track":"t4","name":"Keys","prop":"fired_slot_index","value":-1}
+{"seq":316,"t":1797700059.065,"beat":120,"e":"track","track":"t4","name":"Keys","prop":"playing_slot_index","value":9}
+{"seq":317,"t":1797700059.065,"beat":120,"e":"track","track":"t5","name":"Pad","prop":"fired_slot_index","value":-1}
+{"seq":318,"t":1797700059.065,"beat":120,"e":"track","track":"t5","name":"Pad","prop":"playing_slot_index","value":9}
+{"seq":319,"t":1797700059.065,"beat":120,"e":"track","track":"t7","name":"FX","prop":"fired_slot_index","value":-1}
+{"seq":320,"t":1797700059.065,"beat":120,"e":"track","track":"t7","name":"FX","prop":"playing_slot_index","value":9}
+{"seq":321,"t":1797700059.065,"beat":120,"e":"scene","scene":9,"name":"Outro","triggered":false}
+{"seq":322,"t":1797700062,"beat":126.0667,"e":"song","prop":"is_playing","value":false}
+{"seq":323,"t":1797700064,"beat":130.2,"e":"end"}

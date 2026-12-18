@@ -1,0 +1,190 @@
+// node --test
+import assert from 'node:assert/strict';
+import { spawn, spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import net from 'node:net';
+import { once } from 'node:events';
+import os from 'node:os';
+import path from 'node:path';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { apply, fresh, pad } from './state.js';
+
+const pkg = JSON.parse(fs.readFileSync(new URL('package.json', import.meta.url)));
+const demo = fs.readFileSync(new URL('demo.jsonl', import.meta.url), 'utf8').trim().split('\n');
+
+const clip = (track, slot, more = {}) => ({ track, slot, name: '', color: 0x123456, is_recording: false, ...more });
+const track = (id, more = {}) => ({ id, name: id, color: 0xabcdef, arm: false, fired_slot_index: -1, playing_slot_index: -2, clips: {}, ...more });
+const snapshot = (tracks, scenes = 20) => ({ e: 'snapshot', tempo: 120, song: { is_playing: false }, scenes: Array(scenes).fill(''), tracks });
+const run = (...events) => events.reduce(apply, fresh());
+
+test('a clip shows its colour, then blinks when launched and pulses when it plays', () => {
+  const s = run(snapshot([track('t0', { clips: { 0: clip('t0', 0) } }), track('r0'), track('master')]));
+  assert.equal(s.tracks.length, 1, 'returns and master are not on the pads');
+  assert.deepEqual(pad(s, 0, 0), { color: 0x123456, mode: 'on' });
+  assert.equal(pad(s, 0, 1), null, 'an empty slot is dark');
+  assert.equal(pad(s, 1, 0), null, 'so is a column with no track');
+  apply(s, { e: 'track', track: 't0', prop: 'fired_slot_index', value: 0 });
+  assert.equal(pad(s, 0, 0).mode, 'fire');
+  apply(s, { e: 'track', track: 't0', prop: 'fired_slot_index', value: -1 });
+  apply(s, { e: 'track', track: 't0', prop: 'playing_slot_index', value: 0 });
+  assert.equal(pad(s, 0, 0).mode, 'play');
+  apply(s, { e: 'track', track: 't0', prop: 'playing_slot_index', value: -2 });
+  assert.equal(pad(s, 0, 0).mode, 'on');
+});
+
+test('recording: the armed track is dim red, the new clip is red until it is done', () => {
+  const s = run(snapshot([track('t0')]), { e: 'track', track: 't0', prop: 'arm', value: true });
+  assert.equal(pad(s, 0, 3).mode, 'arm');
+  apply(s, { e: 'clip_added', ...clip('t0', 3, { is_recording: true }) });
+  assert.equal(pad(s, 0, 3).mode, 'rec');
+  apply(s, { e: 'clip', ...clip('t0', 3) });
+  assert.equal(pad(s, 0, 3).mode, 'on');
+  apply(s, { e: 'clip_removed', track: 't0', slot: 3 });
+  assert.equal(pad(s, 0, 3).mode, 'arm');
+});
+
+test('the 8x8 window follows launches and the selection, and moves no further than it must', () => {
+  const s = run(snapshot(Array.from({ length: 12 }, (_, i) => track(`t${i}`))));
+  apply(s, { e: 'select', track: 't9' });
+  assert.equal(s.x, 2, 'track 9 becomes the last column');
+  apply(s, { e: 'select', track: 't5' });
+  assert.equal(s.x, 2, 'track 5 is in view already');
+  apply(s, { e: 'select', track: 't0' });
+  assert.equal(s.x, 0);
+  apply(s, { e: 'track', track: 't0', prop: 'fired_slot_index', value: 10 });
+  assert.equal(s.y, 3);
+  apply(s, { e: 'scene', scene: 1, triggered: true });
+  assert.equal(s.y, 1);
+  assert.equal(s.triggered[1], true);
+  apply(s, { e: 'track', track: 't0', prop: 'fired_slot_index', value: -2 }); // the stop button
+  assert.equal(s.y, 1);
+});
+
+test('abledump 0.3: a `tracks` event reorders, adds and removes, and ids stay with their track', () => {
+  const s = run(snapshot([track('t0'), track('t1', { clips: { 0: clip('t1', 0) } })]));
+  apply(s, { e: 'tracks', order: ['t2', 't1'], added: [track('t2', { mixer: [['Track Volume', 0.5, 0, 1]] })], removed: ['t0'] });
+  assert.deepEqual(s.tracks.map((t) => t.id), ['t2', 't1']);
+  assert.equal(pad(s, 1, 0).mode, 'on', 't1 kept its clip and is now the second column');
+  apply(s, { e: 'param', track: 't2', device: 'mixer', device_name: 'Mixer', param: 'Track Volume', value: 0.25 });
+  assert.equal(s.knobs[0].norm, 0.25, 'the range of a new track is known');
+});
+
+test('abledump 0.2: a second snapshot replaces the tracks; `scenes` replaces the clip grid', () => {
+  const s = run(snapshot([track('t0')]), snapshot([track('t0'), track('t1')]));
+  assert.equal(s.tracks.length, 2);
+  apply(s, { e: 'scenes', scenes: ['a', 'b'], clips: { t1: { 1: clip('t1', 1) } } });
+  assert.equal(s.scenes.length, 2);
+  assert.equal(pad(s, 1, 1).mode, 'on');
+});
+
+test('eight knobs: a parameter keeps its knob, a ninth takes the one not moved for longest', () => {
+  const dev = { device: '0', name: 'Rack', params: [['Cutoff', 0, 20, 120]], chains: [{ devices: [{ device: '0/0/0', params: [['Deep', 0, -1, 1]] }] }] };
+  const s = run(snapshot([track('t0', { devices: [dev] })]));
+  const move = (param, value, device = '0') => apply(s, { e: 'param', track: 't0', device, device_name: 'Rack', param, value });
+  move('Cutoff', 70);
+  assert.equal(s.knobs[0].norm, 0.5);
+  move('Deep', 0.5, '0/0/0');
+  assert.equal(s.knobs[1].norm, 0.75, 'a device inside a rack chain has its range too');
+  move('Cutoff', 500);
+  assert.equal(s.knobs[0].norm, 1, 'clamped');
+  assert.equal(s.knobs[2], null, 'no second knob for the same parameter');
+  for (let i = 0; i < 6; i++) move(`P${i}`, i);
+  assert.equal(s.knobs[7].norm, null, 'no bar for a range that is not known');
+  move('Cutoff', 20);
+  move('Ninth', 1);
+  assert.equal(s.knobs[1].name, 'Ninth', 'Deep was the stalest');
+  apply(s, { e: 'params', changes: [{ track: 't0', device: '0', param: 'Loaded', value: 1 }] });
+  assert.ok(!s.knobs.some((k) => k.name === 'Loaded'), 'a preset that loads does not take a knob');
+});
+
+test('events for things that are gone do no harm, and `session` starts over', () => {
+  const s = run(snapshot([track('t0')]));
+  for (const e of ['track', 'clip', 'clip_added', 'clip_removed', 'devices', 'param', 'select']) {
+    apply(s, { e, track: 't9', slot: 0, prop: 'arm', value: 1, devices: [], param: 'x' });
+  }
+  for (const e of ['notes', 'midi', 'error', 'set', 'end', 'something new']) apply(s, { e });
+  assert.equal(s.tracks.length, 1);
+  apply(s, { e: 'session' });
+  assert.deepEqual({ ...s, rev: 0 }, fresh());
+});
+
+test('the demo log replays to its last scene', () => {
+  const events = demo.map((line) => JSON.parse(line));
+  assert.equal(events[0].e, 'session');
+  assert.equal(events.at(-1).e, 'end');
+  events.forEach((ev, i) => assert.equal(ev.seq, i + 1));
+  const s = events.reduce(apply, fresh());
+  assert.equal(s.tracks.length, 8);
+  assert.equal(s.y, 2, 'ten scenes: the window has scrolled to show the last');
+  assert.equal(pad(s, 0, 7).mode, 'play', 'Kick plays in Outro');
+  assert.equal(pad(s, 4, 0).mode, 'on', 'the clip recorded on Keys is there');
+  assert.equal(s.knobs.filter(Boolean).length, 7, 'each parameter that was swept has a knob');
+});
+
+test('the bridge passes a log from TCP to a browser, and the last sender wins', { timeout: 20000 }, async (t) => {
+  const child = spawn(process.execPath, [fileURLToPath(new URL('server.js', import.meta.url))], { env: { ...process.env, PORT: '0', TCP_PORT: '0' } });
+  t.after(() => child.kill());
+  let banner = '';
+  child.stdout.setEncoding('utf8');
+  while (!/abledump\s+\S+:\d+/.test(banner)) banner += (await once(child.stdout, 'data'))[0];
+  const page = banner.match(/page\s+(\S+)/)[1];
+  const tcpPort = Number(banner.match(/abledump\s+\S+:(\d+)/)[1]);
+  assert.match(banner, new RegExp(`ablesim ${pkg.version.replaceAll('.', '\\.')}`));
+
+  const send = async (chunks) => {
+    const sock = net.connect(tcpPort, '127.0.0.1');
+    await once(sock, 'connect');
+    for (const chunk of chunks) {
+      sock.write(chunk);
+      await new Promise((r) => setTimeout(r, 20));
+    }
+    return sock;
+  };
+  // an event stream never ends: read until `count` lines have come
+  const read = async (count) => {
+    const res = await fetch(`${page}events`);
+    assert.equal(res.headers.get('content-type'), 'text/event-stream');
+    const got = [];
+    let text = '';
+    for await (const chunk of res.body.pipeThrough(new TextDecoderStream())) {
+      text += chunk;
+      const messages = text.split('\n\n');
+      text = messages.pop();
+      for (const m of messages) for (const line of m.split('\n')) got.push(line.replace(/^data: /, ''));
+      if (got.length >= count) break;
+    }
+    return got;
+  };
+
+  const first = await send(['{"seq":1,"e":"sess', 'ion"}\n{"seq":2,"e":"song","name":"é"}\n\n{"seq":3,', '"e":"end"}\n{"seq":4']);
+  assert.deepEqual(await read(3), ['{"seq":1,"e":"session"}', '{"seq":2,"e":"song","name":"é"}', '{"seq":3,"e":"end"}'], 'lines cut anywhere arrive whole, a late browser gets them all');
+  const dropped = once(first, 'close');
+  const second = await send(['{"seq":1,"e":"session","again":true}\n']);
+  await dropped; // the bridge hangs up on the old sender
+  assert.deepEqual(await read(1), ['{"seq":1,"e":"session","again":true}'], 'a new connection is a new copy of the log');
+  second.destroy();
+
+  const get = async (path) => (await fetch(page + path)).status;
+  assert.equal(await get(''), 200);
+  assert.equal(await get('state.js'), 200);
+  assert.equal(await get('nothing-here'), 404);
+  assert.equal(await get('.git/HEAD'), 403);
+  assert.equal(await get('..%2f..%2fetc%2fpasswd'), 403);
+  assert.equal(await get('dumps/..%2fnotes.txt'), 403);
+  assert.equal(await get('%'), 400);
+});
+
+test('the script in the page parses', () => {
+  // the page itself is checked by eye in a browser; this catches a typo before it gets there
+  const html = fs.readFileSync(new URL('index.html', import.meta.url), 'utf8');
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'ablesim-')), 'page.mjs');
+  fs.writeFileSync(file, html.match(/<script type="module">([^]*?)<\/script>/)[1]);
+  const check = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8' });
+  assert.equal(check.status, 0, check.stderr);
+});
+
+test('the changelog has an entry for the version, so CI can release it', () => {
+  const newest = fs.readFileSync(new URL('CHANGELOG.md', import.meta.url), 'utf8').match(/^## \[(.+?)\]/m)[1];
+  assert.equal(newest, pkg.version);
+});

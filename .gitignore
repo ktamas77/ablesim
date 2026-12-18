@@ -1,0 +1,7 @@
+.DS_Store
+node_modules/
+.claude/
+# abledump logs hold names, file paths and everything played: never commit one
+*.jsonl
+!demo.jsonl
+.playwright-mcp/

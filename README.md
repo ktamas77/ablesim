@@ -1,0 +1,144 @@
+# ablesim
+
+[![CI](https://github.com/ktamas77/ablesim/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ktamas77/ablesim/actions/workflows/ci.yml)
+
+**A 3D Ableton Push in your browser that plays along with your Live Set.**
+
+![ablesim showing a set of eight tracks](screenshot.png)
+
+ablesim draws a Push and lights it the way a Push in Session mode would be lit: the clip grid on
+the pads, the parameters you move on the encoders and the display, the transport on its buttons.
+The background is transparent, so it drops into OBS as a browser source on top of your stream.
+
+It shows what [abledump](https://github.com/ktamas77/abledump) logs, either while you play or
+afterwards from the log file.
+
+## How it works
+
+```mermaid
+flowchart LR
+    L[Ableton Live] --> A[abledump]
+    A -- "TCP, port 9100" --> B[ablesim]
+    A --> F[("~/abledump/*.jsonl")]
+    B -- "http://127.0.0.1:9101" --> O[OBS or a browser]
+    F -- "replay" --> O
+```
+
+abledump runs inside Live and sends its log over TCP. A browser cannot listen on TCP, so `ablesim`
+is a small bridge: it takes the stream and serves the page that draws it. It needs Node 20.11 or
+newer and nothing else. The page has no build step, and three.js is in `vendor/`, so it works
+without a network.
+
+## Install
+
+    git clone https://github.com/ktamas77/ablesim
+    node ablesim/server.js
+
+Then open <http://127.0.0.1:9101/?file=demo.jsonl&bg=111&loop> to see it play a made-up set.
+
+## Live
+
+1. Start `ablesim`.
+2. Tell abledump where it is. In `~/abledump/config.json`:
+
+   ```json
+   {"host": "127.0.0.1", "port": 9100}
+   ```
+
+3. Open a set in Live. abledump reads its config when a set opens.
+4. Open <http://127.0.0.1:9101/>.
+
+abledump sends its whole log on every connection, so it does not matter which side starts first
+or which one restarts: the page always catches up to the state of the set.
+
+Only one program can listen on a port. If `nc -lk 9100` or anything else still has port 9100,
+stop it first.
+
+When Live and OBS are on different machines, run ablesim on the OBS machine with `HOST=0.0.0.0`,
+and put that machine's IP address in abledump's config. The stream and the page are plain text
+with no password, so do this on a network you trust.
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `HOST` | `127.0.0.1` | Address to listen on, for both ports. |
+| `PORT` | `9101` | The page. |
+| `TCP_PORT` | `9100` | Where abledump connects. |
+| `DUMPS` | `~/abledump` | Folder of logs, served at `/dumps/` for replay. |
+
+## Replay a log
+
+Drop a `.jsonl` file on the page, or name it in the address:
+
+    http://127.0.0.1:9101/?file=/dumps/20261218-202713%20my%20set.jsonl
+
+The log plays in its own time. Move the mouse for pause, seek and speed; Space pauses too.
+
+## In OBS
+
+Add a **Browser** source with the address of the page, and a size such as 1280 × 720. Keep the
+custom CSS that OBS suggests. If the source stays empty, turn on *Enable Browser Source Hardware
+Acceleration* in OBS under Settings > Advanced.
+
+To choose the angle, open the same address in a normal browser first and drag: left button to
+turn, right button to move, wheel to zoom. The address then ends in something like
+`#0.0,44.0,33.0,0.0,0.0,2.0`. Copy the whole address into OBS and the source has that view.
+
+| In the address | Meaning |
+|---|---|
+| `?file=<url>` | Replay this log. Without it the page shows the live stream. |
+| `&speed=4` | Replay speed. |
+| `&loop` | Start again when the log ends. |
+| `&bg=111` | Background colour, for a normal browser. Leave it out in OBS. |
+| `#x,y,z,x,y,z` | Where the camera is and what it looks at. Written for you when you drag. |
+
+## What you see
+
+- **Pads.** Eight tracks by eight scenes. A clip has its own colour. It blinks green from the
+  moment you launch it until it starts, pulses green while it plays, and pulses red while it
+  records. Empty slots of an armed track are dim red.
+- **Scene buttons**, right of the pads. They blink while a scene launch is pending. The selected
+  scene is brighter.
+- **Display and encoders.** The last eight parameters you moved, each on its own encoder, with
+  name, value and device. Below them are the eight tracks in view, with the selected one filled.
+- **Buttons under the display.** The track colours. A muted track is dark.
+- **Play, record and metronome**, in the left column.
+
+## Limits
+
+- **The 8 × 8 window is a guess.** Push runs outside Live's scripts, so no log can say which part
+  of the set your Push shows. ablesim follows the action instead: the window moves to the clip
+  you launch and to the track and scene you select.
+- **Session mode only.** Push's Note mode, its menus and its button presses are not in the log.
+  See [abledump's limits](https://github.com/ktamas77/abledump#limits).
+- **Notes you play are not shown.** abledump can log them, but that part has not yet been seen
+  working in Live.
+- **The device is drawn by eye.** It should read as a Push, not pass for one.
+
+## Development
+
+    node --test
+
+runs the tests: the state against made-up events and `demo.jsonl`, and the bridge against real
+TCP and HTTP. They need nothing but Node. Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+
+| File | What it is |
+|---|---|
+| `state.js` | abledump events in, the state of the pads out. No DOM, so node can test it. |
+| `index.html` | The page: the 3D device, the replay clock, the live stream. |
+| `server.js` | The bridge: TCP in, server-sent events and the page out. |
+| `vendor/` | [three.js](https://threejs.org) 0.187.0, MIT. |
+
+A release is made by a pull request that raises `version` in `package.json` and adds the entry to
+`CHANGELOG.md`. Once it is merged and the tests have passed on `main`, CI makes the tag and the
+[GitHub release](https://github.com/ktamas77/ablesim/releases).
+
+Pull requests are welcome. The maintainer reviews and merges them by hand.
+
+## Related
+
+- [abledump](https://github.com/ktamas77/abledump) writes the log that ablesim shows.
+
+## License
+
+[MIT](LICENSE). ablesim is not made or endorsed by Ableton. Ableton, Live and Push are trademarks
+of Ableton AG.
