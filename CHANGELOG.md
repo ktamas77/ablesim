@@ -2,6 +2,19 @@
 
 Changes to ablesim, newest first. Versions follow [semantic versioning](https://semver.org).
 
+## [0.1.1] - 2026-12-19
+
+### Security
+
+- The bridge answers only a request whose `Host` is an IP address or `localhost`. Before, a
+  website could point its own domain at 127.0.0.1 (DNS rebinding) and read the log of the open
+  set from `/events`: its track, clip and device names and its file paths.
+- The bridge serves the six files of the page and the `.jsonl` logs in the dumps folder, and
+  nothing else. Before, it served any file of its folder that did not start with a dot. On
+  Windows a path written with backslashes got past that rule, so a clone's `.git` was readable.
+
+So open the page by IP address or as `localhost`, not by a host name such as `studio.local`.
+
 ## [0.1.0] - 2026-12-18
 
 First release.

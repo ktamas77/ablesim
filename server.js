@@ -17,11 +17,10 @@ if (process.argv.includes('--version')) {
 const HOST = process.env.HOST || '127.0.0.1';
 const PORT = Number(process.env.PORT ?? 9101);
 const TCP_PORT = Number(process.env.TCP_PORT ?? 9100);
-const ROOTS = [
-  ['/dumps/', process.env.DUMPS || path.join(os.homedir(), 'abledump')], // logs, for ?file=/dumps/<name>
-  ['/', import.meta.dirname],
-];
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.jsonl': 'application/jsonl', '.png': 'image/png' };
+const DUMPS = process.env.DUMPS || path.join(os.homedir(), 'abledump'); // logs, for ?file=/dumps/<name>
+// All that the page needs. Nothing else in this folder is served: not .git, not this file.
+const PAGE = ['index.html', 'state.js', 'demo.jsonl', 'vendor/three.module.js', 'vendor/three.core.js', 'vendor/OrbitControls.js'];
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.jsonl': 'application/jsonl' };
 const MAX_LINE = 64e6; // a snapshot of a large set is under 1 MB: more than this is not abledump
 
 let lines = []; // the log so far: a browser that connects late gets all of it
@@ -52,6 +51,11 @@ const tcp = net.createServer((sock) => {
 
 const web = http.createServer((req, res) => {
   try {
+    // A page on any website can point its own domain at 127.0.0.1 and then read the log from here
+    // (DNS rebinding). Such a request carries that domain in Host, so only a request that names
+    // an IP address or localhost gets an answer.
+    const host = (req.headers.host || '').replace(/:\d+$/, '').replace(/^\[|\]$/g, '');
+    if (host !== 'localhost' && !net.isIP(host)) return res.writeHead(403).end();
     const url = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
     if (url === '/events') {
       res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' });
@@ -60,10 +64,12 @@ const web = http.createServer((req, res) => {
       req.on('close', () => browsers.delete(res));
       return;
     }
-    const [prefix, root] = ROOTS.find(([p]) => url.startsWith(p));
-    const file = path.join(root, url.slice(prefix.length) || 'index.html');
-    // only files under the root, and no dotfiles (.git)
-    if (!file.startsWith(root + path.sep) || url.includes('/.')) return res.writeHead(403).end();
+    const name = url.slice(1) || 'index.html';
+    let file;
+    if (PAGE.includes(name)) file = path.join(import.meta.dirname, name);
+    // a log, by its bare name: a name with no separator in it cannot leave the folder
+    else if (/^dumps\/[^/\\:]+\.jsonl$/.test(name)) file = path.join(DUMPS, name.slice(6));
+    else return res.writeHead(404).end();
     fs.readFile(file, (err, data) => {
       if (err) return res.writeHead(404).end();
       // no-cache: OBS keeps pages for a long time, and an upgrade should show

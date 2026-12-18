@@ -55,15 +55,16 @@ Only one program can listen on a port. If `nc -lk 9100` or anything else still h
 stop it first.
 
 When Live and OBS are on different machines, run ablesim on the OBS machine with `HOST=0.0.0.0`,
-and put that machine's IP address in abledump's config. The stream and the page are plain text
-with no password, so do this on a network you trust.
+and put that machine's IP address in abledump's config. Open the page by IP address too: the
+bridge does not answer to a host name, so that no website can reach it under a name of its own.
+The stream and the page are plain text with no password, so do this on a network you trust.
 
 | Variable | Default | Meaning |
 |---|---|---|
 | `HOST` | `127.0.0.1` | Address to listen on, for both ports. |
 | `PORT` | `9101` | The page. |
 | `TCP_PORT` | `9100` | Where abledump connects. |
-| `DUMPS` | `~/abledump` | Folder of logs, served at `/dumps/` for replay. |
+| `DUMPS` | `~/abledump` | Folder of logs. Its `.jsonl` files are served at `/dumps/` for replay. |
 
 ## Replay a log
 
