@@ -31,10 +31,20 @@ without a network.
 
 ## Install
 
+With [Homebrew](https://brew.sh):
+
+    brew install ktamas77/tap/ablesim
+    ablesim
+
+Or from the source, anywhere Node runs:
+
     git clone https://github.com/ktamas77/ablesim
     node ablesim/server.js
 
 Then open <http://127.0.0.1:9101/?file=demo.jsonl&bg=111&loop> to see it play a made-up set.
+
+`brew services start ablesim` keeps the bridge running and starts it at login, so there is
+nothing to start before a show.
 
 ## Live
 
@@ -131,7 +141,8 @@ TCP and HTTP. They need nothing but Node. Changes are listed in [CHANGELOG.md](C
 
 A release is made by a pull request that raises `version` in `package.json` and adds the entry to
 `CHANGELOG.md`. Once it is merged and the tests have passed on `main`, CI makes the tag and the
-[GitHub release](https://github.com/ktamas77/ablesim/releases).
+[GitHub release](https://github.com/ktamas77/ablesim/releases). The Homebrew formula in
+[ktamas77/homebrew-tap](https://github.com/ktamas77/homebrew-tap) follows within the hour.
 
 Pull requests are welcome. The maintainer reviews and merges them by hand.
 
