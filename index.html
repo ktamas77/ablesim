@@ -25,12 +25,15 @@
     <option value="8x8">8 × 8</option><option value="16x8">16 × 8</option>
     <option value="16x16">16 × 16</option><option value="8x16">8 × 16</option>
   </select>
+  <select id="mode" aria-label="What the pads show">
+    <option value="auto">Auto</option><option value="session">Session</option><option value="note">Note</option>
+  </select>
 </div>
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
-import { fresh, apply, pad, pressed } from './state.js';
+import { fresh, apply, pad, pressed, notePad, shows } from './state.js';
 
 const q = new URLSearchParams(location.search);
 const $ = (id) => document.getElementById(id);
@@ -39,6 +42,8 @@ const $ = (id) => document.getElementById(id);
 const N = q.get('tracks') === '16' ? 16 : 8;
 const R = q.get('scenes') === '16' ? 16 : 8;
 const S = fresh(N, R);
+// ?mode=session or ?mode=note: what the pads show. Without it they follow the Push's own buttons.
+let mode = ['session', 'note'].includes(q.get('mode')) ? q.get('mode') : 'auto';
 // ?bg=111 or ?bg=black for a normal browser window. OBS wants the default: transparent.
 if (q.has('bg')) document.body.style.background = q.get('bg').replace(/^(?=[0-9a-f]{3,8}$)/i, '#');
 
@@ -193,6 +198,9 @@ if (N === 8) {
 const GREEN = new THREE.Color(0x00ff44), RED = new THREE.Color(0xff1100), colour = new THREE.Color();
 const WHITE = new THREE.Color(0xffffff);
 const PLAY = 85, RECORD = 86, LOWER = 20; // controller numbers of buttons, as a Push 3 sent them
+// How bright a pad is that neither plays nor waits. In Note mode: a pad of a Drum Rack with a
+// sound, one without, and a pad of any other instrument.
+const LEVELS = { arm: 0.12, drum: 0.6, empty: 0.04, key: 0.05 };
 const css = (rgb) => '#' + rgb.toString(16).padStart(6, '0');
 const short = (v) => (typeof v === 'number' ? String(+v.toFixed(2)) : String(v));
 
@@ -241,7 +249,14 @@ function drawScreen() {
     ink.fillRect(x + 4, selected ? 94 : 122, TW - 8, selected ? 30 : 4);
     ink.fillStyle = selected ? '#000' : css(track.color);
     ink.font = `${N === 16 ? 15 : 18}px system-ui, sans-serif`;
-    ink.fillText(track.name, x + 8, 110);
+    // in Note mode the tab of the selected track also names the sound that a pad played last
+    const sound = selected && shows(S, mode) === 'note' && S.hit?.track === track.id && S.hit.name;
+    if (sound) {
+      ink.font = '13px system-ui, sans-serif';
+      ink.fillText(track.name, x + 8, 102);
+      ink.font = 'bold 13px system-ui, sans-serif';
+      ink.fillText(sound, x + 8, 116);
+    } else ink.fillText(track.name, x + 8, 110);
     ink.restore();
   }
   screenTexture.needsUpdate = true;
@@ -253,8 +268,9 @@ function draw(ms) {
   drawn = S.rev;
   const pulse = 0.5 - 0.5 * Math.cos((ms / 60000) * (S.song.tempo || 120) * 2 * Math.PI); // once a beat
   const blink = Math.floor(ms / 125) % 2;
+  const note = shows(S, mode) === 'note';
   for (let n = 0; n < N * R; n++) {
-    const p = pad(S, n % N, Math.floor(n / N));
+    const p = (note ? notePad : pad)(S, n % N, Math.floor(n / N));
     let level = 0;
     if (p) {
       colour.setHex(p.color);
@@ -269,7 +285,7 @@ function draw(ms) {
       } else if (p.mode === 'rec') {
         colour.copy(RED);
         level = 0.3 + 0.7 * pulse;
-      } else level = p.mode === 'arm' ? 0.12 : 0.55;
+      } else level = LEVELS[p.mode] ?? 0.55;
     }
     // a pad under a finger is white, and brighter the harder it is pressed
     const press = pressed(S, n % N, Math.floor(n / N));
@@ -362,6 +378,14 @@ $('grid').onchange = () => {
   q.set('speed', speed);
   if (q.has('file') && !dropped) sessionStorage.at = JSON.stringify([clock, paused]); // the next page has this log
   location.search = q;
+};
+$('mode').value = mode;
+$('mode').onchange = () => {
+  mode = $('mode').value;
+  drawn = -1; // the display names a sound only in Note mode
+  if (mode === 'auto') q.delete('mode');
+  else q.set('mode', mode);
+  history.replaceState(null, '', '?' + q + location.hash); // the address has it, for OBS
 };
 const togglePause = () => ($('pause').textContent = (paused = !paused) ? '▶' : '⏸');
 $('pause').onclick = togglePause;
