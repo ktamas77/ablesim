@@ -9,7 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { apply, fresh, pad, pressed } from './state.js';
+import { apply, fresh, notePad, pad, pressed, shows } from './state.js';
 
 const pkg = JSON.parse(fs.readFileSync(new URL('package.json', import.meta.url)));
 const demo = fs.readFileSync(new URL('demo.jsonl', import.meta.url), 'utf8').trim().split('\n');
@@ -257,6 +257,112 @@ test('a parameter takes the encoder that was turned for it', () => {
   assert.deepEqual(s.buttons, {}, 'a turn is not a button');
 });
 
+// A Drum Rack as abledump 0.7 logs it: the sixteen pitches it shows, and the pitch that plays each chain.
+const rack = (pads, chains) => ({ device: '0', name: 'Kit', class: 'DrumGroupDevice', pads, chains });
+const from = (first) => Array.from({ length: 16 }, (_, i) => first + i);
+const chain = (name, in_note, devices = []) => ({ name, in_note, devices });
+const select = (id) => ({ e: 'select', track: id });
+
+test('the pads show what the buttons of the Push put them in, or what was asked for', () => {
+  const s = run(snapshot([track('t0')]));
+  assert.equal(shows(s), 'session', 'before the first of them: the clip grid');
+  apply(s, midi({ cc: 50, value: 127, n: 1 }));
+  assert.equal(shows(s), 'note', 'the Note button');
+  apply(s, midi({ cc: 50, value: 0, n: 1 }));
+  assert.equal(shows(s), 'note', 'letting go of it changes nothing');
+  apply(s, midi({ cc: 51, value: 127, n: 1 }));
+  assert.equal(shows(s), 'session', 'the Session button');
+  assert.deepEqual([shows(s, 'note'), shows(s, 'session'), shows(s, 'auto')], ['note', 'session', 'session']);
+  apply(s, midi({ cc: 50, value: 127, n: 1 }, 'Some Keyboard'));
+  assert.equal(shows(s), 'session', 'a controller of another port is no button of the Push');
+  apply(s, midi({ cc: 50, value: 127, n: 1 }));
+  apply(s, { e: 'session' });
+  assert.equal(shows(s), 'session', 'a new log knows no mode yet');
+  apply(s, midi({ note: 92, velocity: 107, channel: 0 }));
+  assert.deepEqual([shows(s), pressed(s, 0, 0), s.touched[92]], ['session', 107 / 127, undefined], 'a pad that launches');
+  apply(s, midi({ note: 92, velocity: 0, channel: 0 }));
+  assert.equal(pressed(s, 0, 0), undefined);
+  apply(s, midi({ note: 36, velocity: 100, channel: 3 }));
+  assert.equal(shows(s), 'note', 'a pad that plays a note: no button was needed');
+  apply(s, midi({ note: 3, velocity: 127, channel: 0 }));
+  assert.deepEqual([shows(s), s.touched[3]], ['note', true], 'an encoder is no pad');
+  for (const [cols, rows] of [[16, 8], [8, 16]]) {
+    const wide = apply(fresh(cols, rows), midi({ cc: 50, value: 127, n: 1 }));
+    assert.deepEqual([shows(wide), shows(wide, 'note')], ['session', 'session'], 'not the pads of a Push');
+  }
+});
+
+test('Note mode on a Drum Rack: its sixteen pads in the lower left, lit where a pitch has a sound', () => {
+  const kit = rack(from(52), [chain('Kick', 52), chain('Hat', 55), chain('Clap', 67), chain('Far', 99)]);
+  const s = run(snapshot([track('t0', { devices: [kit] })]), select('t0'));
+  assert.deepEqual(notePad(s, 0, 7), { color: 0xabcdef, mode: 'drum' }, 'pad 36 plays 52: Kick');
+  assert.equal(notePad(s, 1, 7).mode, 'empty', '53 has no sound');
+  assert.equal(notePad(s, 3, 7).mode, 'drum', 'pad 39 plays 55');
+  assert.equal(notePad(s, 3, 4).mode, 'drum', 'pad 63, in the fourth row from below, plays 67');
+  assert.deepEqual([notePad(s, 4, 7), notePad(s, 0, 3)], [null, null], 'the other pads play no pitch');
+  apply(s, { e: 'pads', track: 't0', device: '0', pads: from(84) }); // Octave Up
+  assert.equal(notePad(s, 0, 7).mode, 'empty');
+  assert.equal(notePad(s, 3, 4).mode, 'drum', 'pad 63 now plays 99');
+});
+
+test('abledump 0.8: a snapshot says what is selected, so the first pads have a track', () => {
+  const kit = rack(from(52), [chain('Kick', 52)]);
+  const s = run({ ...snapshot([track('t0'), track('t1', { devices: [kit] })]), selected: { track: 't1', scene: 3 } });
+  assert.deepEqual([s.selTrack, s.selScene], ['t1', 3]);
+  assert.equal(notePad(s, 0, 7).mode, 'drum');
+  apply(s, snapshot([track('t0'), track('t1')]));
+  assert.deepEqual([s.selTrack, s.selScene], ['t1', 3], 'an older log says nothing: what is selected stays');
+});
+
+test('a Drum Rack inside a Drum Rack: the outer one has the pads, the inner one the sounds', () => {
+  const inner = { device: '0/0/0', name: 'Kicks', class: 'DrumGroupDevice', pads: [], chains: [chain('Low', 36), chain('High', 38)] };
+  const s = run(snapshot([track('t0', { devices: [rack(from(36), [chain('All', -1, [inner])])] })]), select('t0'));
+  assert.deepEqual([0, 1, 2].map((col) => notePad(s, col, 7).mode), ['drum', 'empty', 'drum']);
+  apply(s, midi({ channel: 2, note: 38, velocity: 100 }));
+  assert.deepEqual(s.hit, { track: 't0', pitch: 38, name: 'High' });
+});
+
+test('a pad that plays a Drum Rack names its sound, until another track is selected', () => {
+  const s = run(snapshot([track('t0', { devices: [rack(from(52), [chain('Kick', 52)])] }), track('t1')]), select('t0'));
+  apply(s, midi({ channel: 1, note: 36, velocity: 90 }));
+  assert.deepEqual(s.hit, { track: 't0', pitch: 52, name: 'Kick' });
+  apply(s, midi({ channel: 2, note: 37, velocity: 90 }));
+  assert.deepEqual(s.hit, { track: 't0', pitch: 53, name: undefined }, 'a pitch without a sound has no name');
+  apply(s, midi({ channel: 3, note: 40, velocity: 90 }));
+  apply(s, midi({ channel: 3, note: 68, velocity: 90 }));
+  assert.equal(s.hit.pitch, 53, 'a pad outside the sixteen plays nothing');
+  apply(s, select('t0'));
+  assert.equal(s.hit.pitch, 53, 'the same track, selected again');
+  apply(s, select('t1'));
+  assert.equal(s.hit, null);
+});
+
+test('Note mode on any other instrument: every pad the same, for no log has its layout', () => {
+  const synth = { device: '0', name: 'Synth', class: 'InstrumentVector' };
+  const s = run(snapshot([track('t0', { devices: [synth] }), track('t1')]), select('t0'));
+  assert.deepEqual([notePad(s, 0, 7), notePad(s, 7, 0)], Array(2).fill({ color: 0xffffff, mode: 'key' }));
+  apply(s, midi({ channel: 1, note: 36, velocity: 90 }));
+  assert.equal(s.hit, null, 'and no pad has a sound to name');
+  apply(s, select('t1'));
+  assert.equal(notePad(s, 0, 7), null, 'a track without devices plays nothing');
+  assert.equal(notePad(fresh(), 0, 7), null, 'and neither does no track');
+});
+
+test('a Drum Rack of a Live before 12.3 does not say which pitches have a sound: all sixteen are lit', () => {
+  const s = run(snapshot([track('t0', { devices: [rack(from(36), [{ name: 'Kick', devices: [] }])] })]), select('t0'));
+  assert.deepEqual([notePad(s, 0, 7).mode, notePad(s, 3, 4).mode], ['drum', 'drum']);
+});
+
+test('`devices` gives a track its devices anew, a Drum Rack and its pads with them', () => {
+  const s = run(snapshot([track('t0', { devices: [] })]), select('t0'));
+  assert.equal(notePad(s, 0, 7), null);
+  apply(s, { e: 'devices', track: 't0', devices: [rack(from(36), [chain('Kick', 36)])] });
+  assert.equal(notePad(s, 0, 7).mode, 'drum');
+  apply(s, { e: 'pads', track: 't0', device: '9', pads: from(52) });
+  apply(s, { e: 'pads', track: 'gone', device: '0', pads: from(52) });
+  assert.equal(notePad(s, 0, 7).mode, 'drum', 'pads for a device or a track that is not there do no harm');
+});
+
 test('`session` lets go of everything: a log can end with a pad held', () => {
   const s = run(
     midi({ channel: 1, note: 36, velocity: 100 }),
@@ -277,6 +383,26 @@ test('events for things that are gone do no harm, and `session` starts over', ()
   assert.equal(s.tracks.length, 1);
   apply(s, { e: 'session' });
   assert.deepEqual({ ...s, rev: 0 }, fresh());
+});
+
+// What abledump writes, for every version that changed it: a session with a Push 3, with every
+// name made up and its clock moved. ablebuild runs its tests on the same file.
+test('a log of abledump 0.7 replays: the modes of the pads, a launch from a pad, the drum sounds', () => {
+  const file = new URL('samples/abledump-0.7.jsonl', import.meta.url);
+  const events = fs.readFileSync(file, 'utf8').trim().split('\n').map((line) => JSON.parse(line));
+  assert.equal(events[0].version, '0.7.0');
+  const s = fresh();
+  const modes = [], sounds = new Set();
+  for (const ev of events) {
+    apply(s, ev);
+    if (modes.at(-1) !== shows(s)) modes.push(shows(s));
+    if (s.hit?.name) sounds.add(s.hit.name);
+  }
+  // pads are recorded into a clip, the clip is launched from a pad, pads are played over it
+  assert.deepEqual(modes, ['session', 'note', 'session', 'note']);
+  assert.equal(pad(s, 0, 0).mode, 'play', 'the clip that was recorded plays in the top left');
+  assert.ok(sounds.size > 10, 'a pad that was hit has the name of its sound');
+  assert.deepEqual([s.pressed, s.touched], [{}, {}], 'no finger is left on it');
 });
 
 test('the demo log replays to its last scene', () => {

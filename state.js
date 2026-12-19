@@ -1,6 +1,7 @@
 // What a Push in Session mode would show, rebuilt from abledump events. No DOM here, so node can
 // test it. Reads the logs of abledump 0.2 (a new snapshot when tracks change), 0.3 (a `tracks`
-// event and ids that stay with the track) and 0.6 (`midi`: what the hands do on the Push).
+// event and ids that stay with the track), 0.6 (`midi`: what the hands do on the Push) and 0.7
+// (`pads`: the pitches that the pads of a Drum Rack play).
 
 export const fresh = (cols = 8, rows = 8) => ({
   cols, // how many tracks the pads show, and how many encoders there are: 8, or 16
@@ -23,6 +24,8 @@ export const fresh = (cols = 8, rows = 8) => ({
   touched: {}, // encoder, 0 for the left one -> true while a finger is on it
   buttons: {}, // a button's controller number -> true while it is held
   turn: null, // the encoder that was turned last, and when
+  mode: null, // what the Push shows, as its buttons tell: 'session' or 'note', null before the first of them
+  hit: null, // the sound of a Drum Rack that a pad played last: its track, pitch and name
   rev: 0, // counts events, so a view knows when to redraw
 });
 
@@ -68,17 +71,49 @@ function learnRanges(s, track) {
 }
 
 const TURN_S = 0.3; // how long after a turn of an encoder a parameter is taken to be its doing
+const NOTE = 50, SESSION = 51; // controller numbers of the two mode buttons, as a Push 3 sent them
 
-// abledump 0.6 logs what the Push itself sends, as seen with a Push 3: pads are notes 36 to 99 on
-// channels 1 to 15, an encoder that is touched is a note on channel 0, a turn is controller 71 to
-// 78, and a button is a controller that is 127 while it is held.
+function* devicesOf(list) {
+  for (const d of list || []) {
+    yield d;
+    for (const chain of d.chains || []) yield* devicesOf(chain.devices);
+  }
+}
+// The Drum Rack whose pads a Push plays on this track: the outermost one. A Drum Rack inside it
+// has no pads of its own.
+const drumRack = (track) => [...devicesOf(track?.devices)].find((d) => d.pads?.length);
+
+// The chain that a pitch plays in a Drum Rack, through the racks inside it. A chain takes the
+// pitch that is its in_note, or every pitch when that is -1.
+function sound(rack, pitch) {
+  const chains = rack.chains || [];
+  const chain = chains.find((c) => c.in_note === pitch) ?? chains.find((c) => c.in_note === -1);
+  const inner = chain?.devices?.find((d) => d.chains?.some((c) => 'in_note' in c));
+  return inner ? sound(inner, pitch) : chain;
+}
+
+// The pitch that a pad of the Push plays on a Drum Rack: its lower left 4 x 4 are the sixteen
+// pads the rack shows, row by row from below. The other pads play no pitch.
+function pitchOf(rack, note) {
+  const col = (note - 36) % 8, row = Math.floor((note - 36) / 8);
+  if (note >= 36 && col < 4 && row < 4) return rack.pads[4 * row + col];
+}
+
+// abledump 0.6 logs what the Push itself sends, as seen with a Push 3: pads are notes 36 to 99, an
+// encoder that is touched is a lower note on channel 0, a turn is controller 71 to 78, and a
+// button is a controller that is 127 while it is held. A pad that plays a note is on a channel of
+// its own, 1 to 15. A pad that launches a clip is on channel 0: so a pad tells the mode it is in.
 function hands(s, ev) {
   if (!/push.*live port/i.test(ev.port ?? '')) return; // a keyboard, or the script's Input: no pads
   if (ev.channel > 0) {
     if ('velocity' in ev) {
       if (ev.velocity) {
+        s.mode = 'note';
         s.voices[ev.channel] = ev.note;
         s.pressed[ev.note] = ev.velocity / 127;
+        const rack = drumRack(find(s, s.selTrack));
+        const pitch = rack && pitchOf(rack, ev.note);
+        if (pitch != null) s.hit = { track: s.selTrack, pitch, name: sound(rack, pitch)?.name };
       } else {
         delete s.pressed[ev.note];
         if (s.voices[ev.channel] === ev.note) delete s.voices[ev.channel];
@@ -87,6 +122,11 @@ function hands(s, ev) {
       const note = ev.note ?? s.voices[ev.channel];
       if (note in s.pressed) s.pressed[note] = ev.pressure / 127; // not the 0 that follows a release
     }
+  } else if ('velocity' in ev && ev.note >= 36) {
+    if (ev.velocity) {
+      s.mode = 'session';
+      s.pressed[ev.note] = ev.velocity / 127;
+    } else delete s.pressed[ev.note];
   } else if ('velocity' in ev) {
     if (ev.velocity) s.touched[ev.note] = true;
     else delete s.touched[ev.note];
@@ -95,6 +135,7 @@ function hands(s, ev) {
   } else if ('cc' in ev) {
     if (ev.value) s.buttons[ev.cc] = true;
     else delete s.buttons[ev.cc];
+    if (ev.value && (ev.cc === NOTE || ev.cc === SESSION)) s.mode = ev.cc === NOTE ? 'note' : 'session';
   }
 }
 
@@ -132,6 +173,9 @@ export function apply(s, ev) {
       s.others = tracks.filter((t) => !grid(t));
       s.scenes = ev.scenes;
       s.song = { ...ev.song, tempo: ev.tempo };
+      // abledump 0.8: what is selected when the log begins. Before, a log had it once it moved.
+      s.selTrack = ev.selected?.track ?? s.selTrack;
+      s.selScene = ev.selected?.scene ?? s.selScene;
       s.ranges = {};
       ev.tracks.forEach((t) => learnRanges(s, t));
       break;
@@ -172,14 +216,23 @@ export function apply(s, ev) {
       s.scenes = ev.scenes;
       for (const t of s.tracks) if (ev.clips[t.id]) t.clips = copy(ev.clips[t.id]);
       break;
-    case 'devices':
+    case 'devices': {
+      const any = find(s, ev.track);
+      if (any) any.devices = copy(ev.devices);
       if (track) learnRanges(s, { id: ev.track, devices: ev.devices });
       break;
+    }
+    case 'pads': { // a Drum Rack shows other pads, as after the octave buttons
+      const rack = [...devicesOf(find(s, ev.track)?.devices)].find((d) => d.device === ev.device);
+      if (rack) rack.pads = ev.pads;
+      break;
+    }
     case 'select':
       if ('scene' in ev) {
         s.selScene = ev.scene;
         s.y = into(ev.scene, s.y, s.rows);
       } else {
+        if (ev.track !== s.selTrack) s.hit = null;
         s.selTrack = ev.track;
         if (track) s.x = into(s.tracks.indexOf(track), s.x, s.cols);
       }
@@ -222,4 +275,27 @@ export function pad(s, col, row) {
         ? 'play'
         : 'on';
   return { color: clip.color, mode };
+}
+
+// What the pads show: the mode that was asked for, or with 'auto' the one that the buttons of the
+// Push put it in. Before the first of them that is the clip grid, and so is it on a grid that is
+// not 8 x 8: those are not the pads of a Push.
+export function shows(s, want = 'auto') {
+  if (s.cols !== 8 || s.rows !== 8) return 'session';
+  return want === 'session' || want === 'note' ? want : (s.mode ?? 'session');
+}
+
+// The pad at a column and row in Note mode (row 0 is the top): null when dark. On a track with a
+// Drum Rack the sixteen pads in the lower left are the rack's: 'drum' where the pitch has a sound,
+// 'empty' where it has none. A log of Live before 12.3 does not say which pitches have one: then
+// all sixteen are 'drum'. For any other instrument the layout is in no log, so every pad is the
+// same: 'key'. That is also all a log of abledump before 0.7 gives for a Drum Rack.
+export function notePad(s, col, row) {
+  const track = find(s, s.selTrack);
+  const rack = drumRack(track);
+  if (!rack) return track?.devices?.length ? { color: 0xffffff, mode: 'key' } : null;
+  const pitch = pitchOf(rack, 36 + (7 - row) * 8 + col);
+  if (pitch == null) return null;
+  const told = rack.chains?.some((c) => 'in_note' in c);
+  return { color: track.color, mode: !told || sound(rack, pitch) ? 'drum' : 'empty' };
 }

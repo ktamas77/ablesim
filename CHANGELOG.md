@@ -2,6 +2,29 @@
 
 Changes to ablesim, newest first. Versions follow [semantic versioning](https://semver.org).
 
+## [0.5.0] - 2026-12-19
+
+Note mode: the pads of the instrument you play, as a Push shows them.
+
+### Added
+
+- The pads show the clip grid or the instrument of the selected track. **Auto**, the default,
+  follows the Push: its Note and Session buttons, and the pads themselves, since a pad that plays
+  a note and a pad that launches a clip arrive on different MIDI channels. **Session** and
+  **Note** keep the pads in one mode. The choice is in the menu at the top and in the address, as
+  `&mode=session` or `&mode=note`.
+- In Note mode a Drum Rack has its sixteen pads in the lower left, in the colour of its track: lit
+  where a pad has a sound, dark where it has none. This reads the `pads` and the `in_note` that
+  abledump 0.7 logs, also for a Drum Rack inside a Drum Rack.
+- The tab of the selected track on the display names the drum sound you hit last.
+- Any other instrument has every pad dimly lit in Note mode, with your presses on top.
+- A log of abledump 0.8 says which track is selected when it begins. It is read, so the first
+  pads you play have their instrument.
+
+### Fixed
+
+- A pad pressed in Session mode was taken for a touched encoder, and no pad lit under the finger.
+
 ## [0.4.0] - 2026-12-19
 
 Your hands on the Push, from the `midi` events that abledump 0.6 logs on macOS.
