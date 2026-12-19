@@ -385,6 +385,26 @@ test('events for things that are gone do no harm, and `session` starts over', ()
   assert.deepEqual({ ...s, rev: 0 }, fresh());
 });
 
+// What abledump writes, for every version that changed it: a session with a Push 3, with every
+// name made up and its clock moved. ablebuild runs its tests on the same file.
+test('a log of abledump 0.7 replays: the modes of the pads, a launch from a pad, the drum sounds', () => {
+  const file = new URL('samples/abledump-0.7.jsonl', import.meta.url);
+  const events = fs.readFileSync(file, 'utf8').trim().split('\n').map((line) => JSON.parse(line));
+  assert.equal(events[0].version, '0.7.0');
+  const s = fresh();
+  const modes = [], sounds = new Set();
+  for (const ev of events) {
+    apply(s, ev);
+    if (modes.at(-1) !== shows(s)) modes.push(shows(s));
+    if (s.hit?.name) sounds.add(s.hit.name);
+  }
+  // pads are recorded into a clip, the clip is launched from a pad, pads are played over it
+  assert.deepEqual(modes, ['session', 'note', 'session', 'note']);
+  assert.equal(pad(s, 0, 0).mode, 'play', 'the clip that was recorded plays in the top left');
+  assert.ok(sounds.size > 10, 'a pad that was hit has the name of its sound');
+  assert.deepEqual([s.pressed, s.touched], [{}, {}], 'no finger is left on it');
+});
+
 test('the demo log replays to its last scene', () => {
   const events = demo.map((line) => JSON.parse(line));
   assert.equal(events[0].e, 'session');
