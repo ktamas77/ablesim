@@ -8,6 +8,7 @@
 
 ablesim draws a Push and lights it the way a Push in Session mode would be lit: the clip grid on
 the pads, the parameters you move on the encoders and the display, the transport on its buttons.
+With a log that has them, it shows your hands too: the pads you press, the encoders you touch.
 The background is transparent, so it drops into OBS as a browser source on top of your stream.
 
 It shows what [abledump](https://github.com/ktamas77/abledump) logs, either while you play or
@@ -119,6 +120,13 @@ turn, right button to move, wheel to zoom. The address then ends in something li
   parameters it moves. Below them are the tracks in view, with the selected one filled.
 - **Buttons under the display.** The track colours. A muted track is dark.
 - **Play, record and metronome**, in the left column.
+- **Your hands**, when the log has `midi` events from the Push's own port. abledump 0.6 writes
+  them on macOS.
+  - A pad you press turns white where your finger is, brighter the harder you press.
+  - An encoder you touch glows.
+  - Play, Record and the buttons under the display turn white while you hold them.
+  - A parameter sits on the encoder you turned for it. Without those events ablesim cannot know
+    the encoder, and gives the parameter a free one.
 
 ## Sixteen tracks
 
@@ -147,10 +155,13 @@ None of these is a device that exists.
   you launch and to the track and scene you select. A scene launch moves it up or down only: a
   scene says nothing about columns. In a set with more tracks than the pads have columns, clips
   also play where the window is not: see [Sixteen tracks](#sixteen-tracks).
-- **Session mode only.** Push's Note mode, its menus and its button presses are not in the log.
-  See [abledump's limits](https://github.com/ktamas77/abledump#limits).
-- **Notes you play are not shown.** abledump can log them, but that part has not yet been seen
-  working in Live.
+- **Session mode only.** The pads always show the clip grid. In Note mode a real Push shows the
+  layout of the instrument, which no log has, so a pad you play lights where your finger is, on
+  top of the clip grid. Push's menus are not in the log either.
+- **Hands are for 8 × 8, and need the Push's own port.** With sixteen tracks or scenes the pads
+  are not those of a Push, and no press is shown. Notes from a keyboard, or from abledump's
+  Input port, light nothing. Of the buttons, only Play, Record and the eight under the display
+  are drawn as pressed. Seen with a Push 3.
 - **The device is drawn by eye.** It should read as a Push, not pass for one.
 
 ## Development

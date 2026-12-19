@@ -9,7 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { apply, fresh, pad } from './state.js';
+import { apply, fresh, pad, pressed } from './state.js';
 
 const pkg = JSON.parse(fs.readFileSync(new URL('package.json', import.meta.url)));
 const demo = fs.readFileSync(new URL('demo.jsonl', import.meta.url), 'utf8').trim().split('\n');
@@ -181,6 +181,91 @@ test('eight knobs: a parameter keeps its knob, a ninth takes the one not moved f
   assert.equal(s.knobs[1].name, 'Ninth', 'Deep was the stalest');
   apply(s, { e: 'params', changes: [{ track: 't0', device: '0', param: 'Loaded', value: 1 }] });
   assert.ok(!s.knobs.some((k) => k.name === 'Loaded'), 'a preset that loads does not take a knob');
+});
+
+// abledump 0.6: what a Push 3 sent on its own port, as seen in a log
+const PUSH = 'Ableton Push 3 Live Port';
+const midi = (more, port = PUSH) => ({ e: 'midi', port, at: 1, channel: 0, ...more });
+
+test('a pad under a finger is lit where it is on the device, as hard as it is pressed', () => {
+  const s = run(snapshot([track('t0')]));
+  apply(s, midi({ channel: 5, note: 36, velocity: 127 }));
+  assert.equal(pressed(s, 0, 7), 1, 'pad 36 is the lower left one');
+  apply(s, midi({ channel: 6, note: 99, velocity: 64 }));
+  assert.equal(pressed(s, 7, 0).toFixed(2), '0.50', 'pad 99 is the upper right one');
+  apply(s, midi({ channel: 7, note: 45, velocity: 127 }));
+  assert.equal(pressed(s, 1, 6), 1, 'a row is 8 pads: 45 is the second pad of the second row from below');
+  assert.equal(pressed(s, 1, 7), undefined);
+  apply(s, midi({ channel: 6, pressure: 32, n: 6 }));
+  assert.equal(pressed(s, 7, 0).toFixed(2), '0.25', 'pressure comes by channel, for the pad held on it');
+  assert.deepEqual([pressed(s, 0, 7), pressed(s, 1, 6)], [1, 1], 'and leaves the other pads as they are');
+  apply(s, midi({ channel: 6, note: 99, velocity: 0 }));
+  apply(s, midi({ channel: 6, pressure: 0, n: 10 })); // a Push sends this after the release
+  assert.equal(pressed(s, 7, 0), undefined, 'let go');
+  assert.deepEqual(s.pressed, { 36: 1, 45: 1 }, 'and the pressure after the release is nobody\'s');
+});
+
+test('pressure for one key, as some controllers send it, finds its pad by the key', () => {
+  const s = run(snapshot([track('t0')]), midi({ channel: 2, note: 40, velocity: 100 }), midi({ channel: 2, note: 40, pressure: 127, n: 1 }));
+  assert.equal(pressed(s, 4, 7), 1);
+});
+
+test('only the pads of the Push light: not a keyboard, not its User Port, not the Input port', () => {
+  const s = run(snapshot([track('t0')]));
+  apply(s, midi({ channel: 1, note: 36, velocity: 100 }, 'Keys'));
+  apply(s, midi({ channel: 1, note: 37, velocity: 100 }, 'Ableton Push 3 User Port'));
+  apply(s, { e: 'midi', channel: 1, note: 38, velocity: 100 }); // abledump's Input port: no `port`
+  assert.deepEqual(s.pressed, {});
+  apply(s, midi({ channel: 1, note: 39, velocity: 100 }, 'Ableton Push 2 Live Port'));
+  assert.equal(pressed(s, 3, 7).toFixed(2), '0.79');
+});
+
+test('a grid that is not 8 x 8 shows no presses: a Push has 64 pads', () => {
+  for (const [cols, rows] of [[16, 8], [8, 16], [16, 16]]) {
+    const s = [midi({ channel: 1, note: 36, velocity: 100 })].reduce(apply, fresh(cols, rows));
+    assert.equal(pressed(s, 0, rows - 1), undefined, `${cols} x ${rows}`);
+  }
+});
+
+test('a touched encoder and a held button are known for as long as they are held', () => {
+  const s = run(snapshot([track('t0')]), midi({ note: 3, velocity: 127 }), midi({ cc: 85, value: 127, n: 1 }));
+  assert.deepEqual([s.touched, s.buttons], [{ 3: true }, { 85: true }]);
+  assert.deepEqual(s.pressed, {}, 'a touch is on channel 0: no pad');
+  apply(s, midi({ note: 3, velocity: 0 }));
+  apply(s, midi({ cc: 85, value: 0, n: 1 }));
+  assert.deepEqual([s.touched, s.buttons], [{}, {}]);
+});
+
+test('a parameter takes the encoder that was turned for it', () => {
+  const s = run(snapshot([track('t0')]));
+  const move = (param, t) => apply(s, { e: 'param', track: 't0', device: '0', param, value: 1, t });
+  const turn = (encoder, t) => apply(s, midi({ cc: 71 + encoder, value: 1, n: 3, t }));
+  turn(4, 10);
+  move('Decay', 10); // abledump writes the turn first, in the same tick
+  turn(2, 10.5);
+  move('Tone', 10.6); // or the parameter a tick later
+  assert.deepEqual(s.knobs.map((k) => k?.name ?? null), [null, null, 'Tone', null, 'Decay', null, null, null]);
+  move('Cutoff', 20); // long after any turn: a mouse, so a free knob as before
+  assert.equal(s.knobs[0].name, 'Cutoff');
+  turn(6, 30);
+  move('Decay', 30); // a parameter that has a knob keeps it
+  assert.equal(s.knobs[4].name, 'Decay');
+  assert.equal(s.knobs[6], null);
+  turn(4, 40);
+  move('Sweep', 40); // another parameter under that encoder now: the device or its page changed
+  assert.equal(s.knobs[4].name, 'Sweep');
+  assert.deepEqual(s.buttons, {}, 'a turn is not a button');
+});
+
+test('`session` lets go of everything: a log can end with a pad held', () => {
+  const s = run(
+    midi({ channel: 1, note: 36, velocity: 100 }),
+    midi({ note: 0, velocity: 127 }),
+    midi({ cc: 86, value: 127, n: 1 }),
+    midi({ cc: 71, value: 1, n: 1, t: 5 }),
+    { e: 'session' },
+  );
+  assert.deepEqual([s.pressed, s.voices, s.touched, s.buttons, s.turn], [{}, {}, {}, {}, null]);
 });
 
 test('events for things that are gone do no harm, and `session` starts over', () => {

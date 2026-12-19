@@ -2,6 +2,24 @@
 
 Changes to ablesim, newest first. Versions follow [semantic versioning](https://semver.org).
 
+## [0.4.0] - 2026-12-19
+
+Your hands on the Push, from the `midi` events that abledump 0.6 logs on macOS.
+
+### Added
+
+- A pad you press turns white where your finger is, and brighter the harder you press. Only on
+  the grid of 8 × 8: that is the pads a Push has.
+- An encoder you touch glows.
+- Play, Record and the buttons under the display turn white while they are held.
+
+### Changed
+
+- A parameter takes the encoder that was turned for it, when the log has the turn. Before, and
+  still with a log that has no `midi` events, it took a free encoder, or the one that was not
+  moved for longest. In a log from Live, five macros of a rack came out on the five encoders
+  that moved them, in the rack's order.
+
 ## [0.3.0] - 2026-12-19
 
 ### Added
