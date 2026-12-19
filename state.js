@@ -1,6 +1,6 @@
 // What a Push in Session mode would show, rebuilt from abledump events. No DOM here, so node can
-// test it. Reads the logs of abledump 0.2 (a new snapshot when tracks change) and 0.3 (a `tracks`
-// event and ids that stay with the track).
+// test it. Reads the logs of abledump 0.2 (a new snapshot when tracks change), 0.3 (a `tracks`
+// event and ids that stay with the track) and 0.6 (`midi`: what the hands do on the Push).
 
 export const fresh = (cols = 8, rows = 8) => ({
   cols, // how many tracks the pads show, and how many encoders there are: 8, or 16
@@ -18,6 +18,11 @@ export const fresh = (cols = 8, rows = 8) => ({
   knobs: Array(cols).fill(null), // the parameters on the encoders, one above each column
   hand: {}, // the parameter that took an encoder last: its track, device and time
   ranges: {}, // "track|device|param" -> [min, max]
+  pressed: {}, // pad number (36 is the lower left one, a row is 8) -> how hard it is held, 0 to 1
+  voices: {}, // MIDI channel -> the pad held on it: a press has a channel of its own, and its pressure comes by channel
+  touched: {}, // encoder, 0 for the left one -> true while a finger is on it
+  buttons: {}, // a button's controller number -> true while it is held
+  turn: null, // the encoder that was turned last, and when
   rev: 0, // counts events, so a view knows when to redraw
 });
 
@@ -62,11 +67,46 @@ function learnRanges(s, track) {
   walk(track.devices);
 }
 
+const TURN_S = 0.3; // how long after a turn of an encoder a parameter is taken to be its doing
+
+// abledump 0.6 logs what the Push itself sends, as seen with a Push 3: pads are notes 36 to 99 on
+// channels 1 to 15, an encoder that is touched is a note on channel 0, a turn is controller 71 to
+// 78, and a button is a controller that is 127 while it is held.
+function hands(s, ev) {
+  if (!/push.*live port/i.test(ev.port ?? '')) return; // a keyboard, or the script's Input: no pads
+  if (ev.channel > 0) {
+    if ('velocity' in ev) {
+      if (ev.velocity) {
+        s.voices[ev.channel] = ev.note;
+        s.pressed[ev.note] = ev.velocity / 127;
+      } else {
+        delete s.pressed[ev.note];
+        if (s.voices[ev.channel] === ev.note) delete s.voices[ev.channel];
+      }
+    } else if ('pressure' in ev) {
+      const note = ev.note ?? s.voices[ev.channel];
+      if (note in s.pressed) s.pressed[note] = ev.pressure / 127; // not the 0 that follows a release
+    }
+  } else if ('velocity' in ev) {
+    if (ev.velocity) s.touched[ev.note] = true;
+    else delete s.touched[ev.note];
+  } else if (ev.cc >= 71 && ev.cc <= 78) {
+    s.turn = { i: ev.cc - 71, t: ev.t };
+  } else if ('cc' in ev) {
+    if (ev.value) s.buttons[ev.cc] = true;
+    else delete s.buttons[ev.cc];
+  }
+}
+
 function turnKnob(s, ev) {
   const key = `${ev.track}|${ev.device}|${ev.param}`;
   const [min, max] = s.ranges[key] || [];
   let i = s.knobs.findIndex((k) => k?.key === key);
-  // a parameter that has no knob yet takes a free one, or the one that was not moved for longest
+  // A parameter that has no knob yet takes the encoder that was just turned, if the log has the
+  // Push's own MIDI: abledump writes a turn before the parameter it moved, in the same tick or the
+  // one before. In a real log 101 of 103 moves came 0.1 s or less after a turn of their encoder.
+  if (i < 0 && s.turn && s.turn.i < s.cols && ev.t - s.turn.t < TURN_S) i = s.turn.i;
+  // else a free one, or the one that was not moved for longest
   if (i < 0) i = s.knobs.reduce((best, k, j) => ((k?.rev ?? -1) < (s.knobs[best]?.rev ?? -1) ? j : best), 0);
   s.knobs[i] = {
     key,
@@ -153,10 +193,18 @@ export function apply(s, ev) {
       turnKnob(s, ev);
       break;
     }
+    case 'midi':
+      hands(s, ev);
+      break;
     // `params` is a set or a preset loading, not a hand on a knob: the encoders stay as they are.
-    // `midi` is not shown: abledump's input tap has not yet been seen working in Live.
   }
   return s;
+}
+
+// How hard the pad at a column and row of the window is pressed, 0 to 1, or undefined. The pads of
+// a Push are 8 x 8, so a wider or deeper grid shows no presses.
+export function pressed(s, col, row) {
+  if (s.cols === 8 && s.rows === 8) return s.pressed[36 + (7 - row) * 8 + col];
 }
 
 // The pad at a column and row of the window (row 0 is the top): null when dark, else its colour and state.
