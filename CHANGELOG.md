@@ -2,6 +2,26 @@
 
 Changes to ablesim, newest first. Versions follow [semantic versioning](https://semver.org).
 
+## [0.1.2] - 2026-12-19
+
+### Added
+
+- A parameter on the display shows the track it belongs to, in the track's colour, above its
+  name. Before, a knob that was turned on track 10 or on the master looked like any other.
+
+### Fixed
+
+- The window follows a launched clip sideways too, as the README said it did. Before, it moved up
+  or down to the clip's row and stayed on its eight tracks, so a clip that was launched on track
+  10 was not seen. A scene launch still moves it up or down only. In a 96-minute set with 15
+  tracks the window now moves sideways 49 times, where it moved 19 times, and 71% of the clips
+  start in view, where 64% did.
+- A clip that starts with no wait, with launch quantization off or from a follow action, moves
+  the window like any launched clip. It was not seen as a launch.
+- Going back in a replay, and the second round of `&loop`, show the set as it was at that time.
+  Before, they started from tracks that the first pass had changed: in the demo, the second
+  round began with four tracks playing and with the clip that is recorded later.
+
 ## [0.1.1] - 2026-12-19
 
 ### Security

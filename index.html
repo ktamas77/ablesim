@@ -189,19 +189,24 @@ function drawScreen() {
     ink.rect(x + 4, 0, 120, 128); // long names are cut off at the column, as on the device
     ink.clip();
     if (k) {
-      ink.font = '16px system-ui, sans-serif';
+      if (k.track) { // whose knob it is: the pads may show other tracks, and the master has no column
+        ink.font = 'bold 15px system-ui, sans-serif';
+        ink.fillStyle = css(k.track.color ?? 0xaaaaaa);
+        ink.fillText(k.track.name, x + 8, 10);
+      }
+      ink.font = '15px system-ui, sans-serif';
       ink.fillStyle = '#aaa';
-      ink.fillText(k.name, x + 8, 13);
+      ink.fillText(k.name, x + 8, 28);
       ink.fillStyle = '#777';
-      ink.fillText(k.device, x + 8, 78);
-      ink.font = 'bold 24px system-ui, sans-serif';
+      ink.fillText(k.device, x + 8, 82);
+      ink.font = 'bold 22px system-ui, sans-serif';
       ink.fillStyle = '#fff';
-      ink.fillText(short(k.value), x + 8, 38);
+      ink.fillText(short(k.value), x + 8, 49);
       if (k.norm != null) {
         ink.fillStyle = '#333';
-        ink.fillRect(x + 8, 56, 112, 6);
+        ink.fillRect(x + 8, 64, 112, 5);
         ink.fillStyle = '#fff';
-        ink.fillRect(x + 8, 56, 112 * k.norm, 6);
+        ink.fillRect(x + 8, 64, 112 * k.norm, 5);
       }
     }
     if (track) {
