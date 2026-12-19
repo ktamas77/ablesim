@@ -2,6 +2,21 @@
 
 Changes to ablesim, newest first. Versions follow [semantic versioning](https://semver.org).
 
+## [0.2.0] - 2026-12-19
+
+### Added
+
+- `?tracks=16` in the address: sixteen tracks on the pads instead of eight, in the same body. The
+  pads are narrower, and the jog wheel and the block of buttons right of the pads, which nothing
+  in a log lights, are gone. A set of fifteen tracks is then seen whole: in a 96-minute set of
+  that size every playing clip is in view, where two thirds of them were with eight tracks.
+
+### Changed
+
+- A macro of a rack takes one encoder. Before, each parameter that the macro moves took one too,
+  so one turn of a macro filled the display: in that set, 3,092 of 10,106 parameter changes were
+  such followers.
+
 ## [0.1.2] - 2026-12-19
 
 ### Added

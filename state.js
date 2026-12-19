@@ -2,7 +2,8 @@
 // test it. Reads the logs of abledump 0.2 (a new snapshot when tracks change) and 0.3 (a `tracks`
 // event and ids that stay with the track).
 
-export const fresh = () => ({
+export const fresh = (cols = 8) => ({
+  cols, // how many tracks the pads show: 8, or 16 on the wide device
   tracks: [], // the set's tracks in their order, as in a snapshot; no returns, no master
   others: [], // the returns and the master: no column on the pads, but a knob can be theirs
   scenes: [], // scene names
@@ -14,13 +15,14 @@ export const fresh = () => ({
   y: 0, // first scene of the 8x8 window the pads show
   launch: {}, // the last launch: its time and track, and where the window was before it
   knobs: Array(8).fill(null), // the parameters on the eight encoders
+  hand: {}, // the parameter that took an encoder last: its track, device and time
   ranges: {}, // "track|device|param" -> [min, max]
   rev: 0, // counts events, so a view knows when to redraw
 });
 
 // ponytail: the log cannot say where Push's own 8x8 window is, because Push runs outside Live's
 // scripts. So the window follows the action: it moves just far enough to show v.
-const into = (v, first) => (v < first ? v : v > first + 7 ? v - 7 : first);
+const into = (v, first, n = 8) => (v < first ? v : v > first + n - 1 ? v - n + 1 : first);
 
 // A clip that a pad launched is in Push's window, so the window goes to it. Tracks that launch in
 // the same moment are a scene, and a scene says nothing about columns: the window then goes back
@@ -32,7 +34,7 @@ function launched(s, ev, track) {
   s.y = into(ev.value, s.y);
   if (!(ev.t - s.launch.t < 0.1)) {
     s.launch = { t: ev.t, track: ev.track, x: s.x };
-    s.x = into(s.tracks.indexOf(track), s.x);
+    s.x = into(s.tracks.indexOf(track), s.x, s.cols);
   } else {
     s.launch.t = ev.t; // the tracks of one scene can come some milliseconds apart
     if (ev.track !== s.launch.track) s.x = s.launch.x;
@@ -81,7 +83,7 @@ export function apply(s, ev) {
   s.rev++;
   switch (ev.e) {
     case 'session': // first line of a log: also what a stream sends again when it reconnects
-      Object.assign(s, fresh());
+      Object.assign(s, fresh(s.cols));
       break;
     case 'snapshot': {
       const tracks = copy(ev.tracks);
@@ -138,12 +140,18 @@ export function apply(s, ev) {
         s.y = into(ev.scene, s.y);
       } else {
         s.selTrack = ev.track;
-        if (track) s.x = into(s.tracks.indexOf(track), s.x);
+        if (track) s.x = into(s.tracks.indexOf(track), s.x, s.cols);
       }
       break;
-    case 'param':
+    case 'param': {
+      // The macro of a rack moves the parameters it is mapped to, and the log has them right after
+      // it. That is one hand on one knob, so they take no encoders of their own.
+      const { track: id, device, t } = s.hand;
+      if (id === ev.track && String(ev.device).startsWith(device + '/') && ev.t - t < 0.02) break;
+      s.hand = { track: ev.track, device: ev.device, t: ev.t };
       turnKnob(s, ev);
       break;
+    }
     // `params` is a set or a preset loading, not a hand on a knob: the encoders stay as they are.
     // `midi` is not shown: abledump's input tap has not yet been seen working in Live.
   }
