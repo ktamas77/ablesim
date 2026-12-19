@@ -111,8 +111,23 @@ test('sixteen tracks: the window is sixteen wide, and stays so when a log starts
   apply(s, { e: 'track', track: 't19', prop: 'fired_slot_index', value: 0, t: 1 });
   assert.equal(s.x, 4, 'track 20 becomes the last of sixteen columns');
   assert.equal(pad(s, 15, 0), null);
+  for (let i = 0; i < 17; i++) apply(s, { e: 'param', track: 't0', device: '0', param: `P${i}`, value: i });
+  assert.deepEqual([s.knobs.length, s.knobs[15].name, s.knobs[0].name], [16, 'P15', 'P16'], 'and sixteen encoders above them');
   apply(s, { e: 'session' });
-  assert.equal(s.cols, 16);
+  assert.deepEqual([s.cols, s.knobs.length], [16, 16]);
+});
+
+test('sixteen scenes: the window is sixteen deep, and stays so when a log starts over', () => {
+  const s = [snapshot([track('t0', { clips: { 15: clip('t0', 15) } })], 30)].reduce(apply, fresh(8, 16));
+  apply(s, { e: 'track', track: 't0', prop: 'fired_slot_index', value: 15, t: 1 });
+  assert.equal(s.y, 0, 'scene 16 is in view');
+  assert.equal(pad(s, 0, 15).mode, 'fire');
+  apply(s, { e: 'scene', scene: 20, triggered: true });
+  assert.equal(s.y, 5, 'scene 21 becomes the last of sixteen rows');
+  apply(s, { e: 'select', scene: 2 });
+  assert.equal(s.y, 2);
+  apply(s, { e: 'session' });
+  assert.deepEqual([s.cols, s.rows, s.knobs.length], [8, 16, 8]);
 });
 
 test('applying a log leaves its events as they were, so a replay can go back', () => {

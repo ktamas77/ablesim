@@ -21,6 +21,10 @@
     <option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option>
     <option value="4">4×</option><option value="8">8×</option><option value="16">16×</option>
   </select>
+  <select id="grid" aria-label="Tracks by scenes">
+    <option value="8x8">8 × 8</option><option value="16x8">16 × 8</option>
+    <option value="16x16">16 × 16</option><option value="8x16">8 × 16</option>
+  </select>
 </div>
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
 <script type="module">
@@ -30,9 +34,11 @@ import { fresh, apply, pad } from './state.js';
 
 const q = new URLSearchParams(location.search);
 const $ = (id) => document.getElementById(id);
-// ?tracks=16: sixteen tracks on the pads, in the place of the buttons right of them
+// ?tracks=16: sixteen tracks on the pads, in the place of the buttons right of them, and sixteen
+// encoders above them. ?scenes=16: sixteen scenes. Both: 16 x 16.
 const N = q.get('tracks') === '16' ? 16 : 8;
-const S = fresh(N);
+const R = q.get('scenes') === '16' ? 16 : 8;
+const S = fresh(N, R);
 // ?bg=111 or ?bg=black for a normal browser window. OBS wants the default: transparent.
 if (q.has('bg')) document.body.style.background = q.get('bg').replace(/^(?=[0-9a-f]{3,8}$)/i, '#');
 
@@ -76,11 +82,11 @@ scene.add(sun);
 
 const P = 2.8; // pad pitch
 const PX = N === 16 ? 1.86 : P; // and across: sixteen columns are narrower, to fit the same body
+const PZ = (8 * P) / R; // sixteen rows are half as deep
 const GX = -13.8, GZ = -7.4; // back left corner of the pad grid
 const GW = N * PX; // its width
 const colX = (c) => GX + PX * (c + 0.5);
-const rowZ = (r) => GZ + P * (r + 0.5);
-const knobX = (c) => GX + (GW / 8) * (c + 0.5); // the eight encoders stand along the same width
+const rowZ = (r) => GZ + PZ * (r + 0.5);
 const SX = GX + GW + 1.3; // the scene buttons, right of the pads
 
 // a rounded slab lying flat, its base at y = 0
@@ -129,10 +135,10 @@ const glow = (() => {
   g.fillRect(0, 0, 64, 64);
   return new THREE.CanvasTexture(c);
 })();
-const padShape = slab(PX - 0.32, P - 0.32, 0.38, 0.28);
-const glowShape = new THREE.PlaneGeometry(PX * 1.9, P * 1.9).rotateX(-Math.PI / 2);
+const padShape = slab(PX - 0.32, PZ - 0.32, 0.38, 0.28);
+const glowShape = new THREE.PlaneGeometry(PX * 1.9, PZ * 1.9).rotateX(-Math.PI / 2);
 const pads = [], glows = [];
-for (let n = 0; n < N * 8; n++) {
+for (let n = 0; n < N * R; n++) {
   const x = colX(n % N), z = rowZ(Math.floor(n / N));
   pads.push(add(padShape, plastic(0x1c1c20, 0.4), x, z));
   const haze = new THREE.MeshBasicMaterial({ map: glow, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
@@ -156,12 +162,12 @@ const knob = (x, z) => {
   return k;
 };
 const encoders = [], upper = [], lower = [], scenes = [];
-for (let c = 0; c < 8; c++) {
-  encoders.push(knob(knobX(c), -14.2));
-  upper.push(button(knobX(c), -12.3, GW / 8 - 0.5, 0.8));
-  scenes.push(button(SX, rowZ(c), 1.6, 1.4));
+for (let c = 0; c < N; c++) { // above each column: an encoder, and a button over and under the display
+  encoders.push(knob(colX(c), -14.2));
+  upper.push(button(colX(c), -12.3, PX - 0.5, 0.8));
+  lower.push(button(colX(c), -8.1, PX - 0.5, 0.8));
 }
-for (let c = 0; c < N; c++) lower.push(button(colX(c), -8.1, PX - 0.5, 0.8));
+for (let r = 0; r < R; r++) scenes.push(button(SX, rowZ(r), 1.6, PZ / 2));
 knob(-17.2, -14.2); // tempo
 knob(SX, -14.2); // volume
 
@@ -198,11 +204,11 @@ function drawScreen() {
     ink.rect(x + 4, 0, w - 8, 128);
     ink.clip();
   };
-  const KW = W / 8, TW = W / N; // eight parameters above, the tracks in view below
+  const TW = W / N; // a column: a parameter above, a track in view below
   S.knobs.forEach((k, c) => {
     if (!k) return;
-    const x = c * KW;
-    cell(x, KW);
+    const x = c * TW;
+    cell(x, TW);
     if (k.track) { // whose knob it is: the pads may show other tracks, and the master has no column
       ink.font = 'bold 15px system-ui, sans-serif';
       ink.fillStyle = css(k.track.color ?? 0xaaaaaa);
@@ -218,9 +224,9 @@ function drawScreen() {
     ink.fillText(short(k.value), x + 8, 49);
     if (k.norm != null) {
       ink.fillStyle = '#333';
-      ink.fillRect(x + 8, 64, KW - 16, 5);
+      ink.fillRect(x + 8, 64, TW - 16, 5);
       ink.fillStyle = '#fff';
-      ink.fillRect(x + 8, 64, (KW - 16) * k.norm, 5);
+      ink.fillRect(x + 8, 64, (TW - 16) * k.norm, 5);
     }
     ink.restore();
   });
@@ -245,7 +251,7 @@ function draw(ms) {
   drawn = S.rev;
   const pulse = 0.5 - 0.5 * Math.cos((ms / 60000) * (S.song.tempo || 120) * 2 * Math.PI); // once a beat
   const blink = Math.floor(ms / 125) % 2;
-  for (let n = 0; n < N * 8; n++) {
+  for (let n = 0; n < N * R; n++) {
     const p = pad(S, n % N, Math.floor(n / N));
     let level = 0;
     if (p) {
@@ -271,13 +277,13 @@ function draw(ms) {
   for (let c = 0; c < N; c++) {
     const track = S.tracks[S.x + c];
     light(lower[c], track ? track.color : 0, !track ? 0 : track.mute ? 0.06 : track.id === S.selTrack ? 1 : 0.35);
+    light(upper[c], 0xffffff, S.knobs[c] ? 0.3 : DIM);
+    encoders[c].rotation.y = -((S.knobs[c]?.norm ?? 0.5) - 0.5) * 5.2; // 300 degrees from min to max
   }
-  for (let i = 0; i < 8; i++) {
+  for (let i = 0; i < R; i++) {
     const row = S.y + i;
-    light(upper[i], 0xffffff, S.knobs[i] ? 0.3 : DIM);
     if (S.triggered[row]) light(scenes[i], 0x00ff44, blink);
     else light(scenes[i], 0xffffff, row >= S.scenes.length ? 0 : row === S.selScene ? 0.6 : 0.1);
-    encoders[i].rotation.y = -((S.knobs[i]?.norm ?? 0.5) - 0.5) * 5.2; // 300 degrees from min to max
   }
   light(play, 0x00ff44, S.song.is_playing ? 1 : 0.1);
   light(record, 0xff1100, S.song.session_record || S.song.record_mode ? 1 : 0.1);
@@ -291,7 +297,7 @@ function draw(ms) {
 // what the events made it, and a whole evening of them applies in a few milliseconds.
 let events = [], next = 0, clock = 0, paused = false, speed = Number(q.get('speed')) || 1;
 function jump(to) {
-  Object.assign(S, fresh(N));
+  Object.assign(S, fresh(N, R));
   next = 0;
   clock = to;
 }
@@ -306,7 +312,10 @@ function load(text) {
   if (!parsed.length) return console.error('ablesim: no events in that file');
   events = parsed;
   $('seek').max = events.at(-1).t - events[0].t;
-  jump(0);
+  const [at = 0, stay] = JSON.parse(sessionStorage.at ?? '[]'); // where it was when the grid changed
+  sessionStorage.removeItem('at');
+  jump(at);
+  if (stay && !paused) togglePause();
 }
 const clockText = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
@@ -330,6 +339,18 @@ requestAnimationFrame(frame);
 $('speed').value = speed;
 $('speed').onchange = () => (speed = Number($('speed').value));
 $('seek').oninput = () => jump(Number($('seek').value));
+// ponytail: the device is built once, so another grid is the page loaded again. A replay of ?file
+// goes on where it was; a log that was dropped on the page has to be dropped again.
+let dropped = false;
+$('grid').value = `${N}x${R}`;
+$('grid').onchange = () => {
+  const [tracks, scenes] = $('grid').value.split('x');
+  q.set('tracks', tracks);
+  q.set('scenes', scenes);
+  q.set('speed', speed);
+  if (q.has('file') && !dropped) sessionStorage.at = JSON.stringify([clock, paused]); // the next page has this log
+  location.search = q;
+};
 const togglePause = () => ($('pause').textContent = (paused = !paused) ? '▶' : '⏸');
 $('pause').onclick = togglePause;
 addEventListener('keydown', (e) => e.code === 'Space' && events.length && (e.preventDefault(), togglePause()));
@@ -368,6 +389,7 @@ addEventListener('drop', async (e) => {
   const file = e.dataTransfer.files[0];
   if (!file) return;
   stream?.close();
+  dropped = true;
   load(await file.text());
 });
 </script>
