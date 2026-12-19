@@ -6,8 +6,9 @@
 
 ![ablesim showing a set of eight tracks](screenshot.png)
 
-ablesim draws a Push and lights it the way a Push in Session mode would be lit: the clip grid on
-the pads, the parameters you move on the encoders and the display, the transport on its buttons.
+ablesim draws a Push and lights it the way the Push is lit: the clip grid on the pads in Session
+mode, the Drum Rack you play in Note mode, the parameters you move on the encoders and the
+display, the transport on its buttons.
 With a log that has them, it shows your hands too: the pads you press, the encoders you touch.
 The background is transparent, so it drops into OBS as a browser source on top of your stream.
 
