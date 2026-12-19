@@ -30,7 +30,9 @@ import { fresh, apply, pad } from './state.js';
 
 const q = new URLSearchParams(location.search);
 const $ = (id) => document.getElementById(id);
-const S = fresh();
+// ?tracks=16: sixteen tracks on the pads, in the place of the buttons right of them
+const N = q.get('tracks') === '16' ? 16 : 8;
+const S = fresh(N);
 // ?bg=111 or ?bg=black for a normal browser window. OBS wants the default: transparent.
 if (q.has('bg')) document.body.style.background = q.get('bg').replace(/^(?=[0-9a-f]{3,8}$)/i, '#');
 
@@ -73,9 +75,13 @@ scene.add(sun);
 // The layout follows Push 3 by eye, not by drawing: it should read as a Push, not pass for one.
 
 const P = 2.8; // pad pitch
+const PX = N === 16 ? 1.86 : P; // and across: sixteen columns are narrower, to fit the same body
 const GX = -13.8, GZ = -7.4; // back left corner of the pad grid
-const colX = (c) => GX + P * (c + 0.5);
+const GW = N * PX; // its width
+const colX = (c) => GX + PX * (c + 0.5);
 const rowZ = (r) => GZ + P * (r + 0.5);
+const knobX = (c) => GX + (GW / 8) * (c + 0.5); // the eight encoders stand along the same width
+const SX = GX + GW + 1.3; // the scene buttons, right of the pads
 
 // a rounded slab lying flat, its base at y = 0
 function slab(w, d, h, r) {
@@ -123,23 +129,24 @@ const glow = (() => {
   g.fillRect(0, 0, 64, 64);
   return new THREE.CanvasTexture(c);
 })();
-const padShape = slab(P - 0.32, P - 0.32, 0.38, 0.28);
-const glowShape = new THREE.PlaneGeometry(P * 1.9, P * 1.9).rotateX(-Math.PI / 2);
+const padShape = slab(PX - 0.32, P - 0.32, 0.38, 0.28);
+const glowShape = new THREE.PlaneGeometry(PX * 1.9, P * 1.9).rotateX(-Math.PI / 2);
 const pads = [], glows = [];
-for (let n = 0; n < 64; n++) {
-  const x = colX(n % 8), z = rowZ(n >> 3);
+for (let n = 0; n < N * 8; n++) {
+  const x = colX(n % N), z = rowZ(Math.floor(n / N));
   pads.push(add(padShape, plastic(0x1c1c20, 0.4), x, z));
   const haze = new THREE.MeshBasicMaterial({ map: glow, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
   glows.push(add(glowShape, haze, x, z, 0.02));
 }
 
 // the display: a canvas, redrawn when the state changes
-const screen = Object.assign(document.createElement('canvas'), { width: 1024, height: 128 });
+const W = Math.round((GW / 2.8) * 128); // as many pixels to the centimetre across as down
+const screen = Object.assign(document.createElement('canvas'), { width: W, height: 128 });
 const ink = screen.getContext('2d');
 const screenTexture = new THREE.CanvasTexture(screen);
 screenTexture.colorSpace = THREE.SRGBColorSpace;
 screenTexture.anisotropy = renderer.capabilities.getMaxAnisotropy(); // the display is seen at a flat angle
-add(new THREE.PlaneGeometry(8 * P, 2.8).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: screenTexture }), GX + 4 * P, -10.2, 0.02);
+add(new THREE.PlaneGeometry(GW, 2.8).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: screenTexture }), GX + GW / 2, -10.2, 0.02);
 
 const knobShape = new THREE.CylinderGeometry(0.7, 0.8, 1.5, 40).translate(0, 0.75, 0);
 const markShape = new THREE.BoxGeometry(0.1, 0.04, 0.55).translate(0, 1.52, -0.4);
@@ -150,25 +157,28 @@ const knob = (x, z) => {
 };
 const encoders = [], upper = [], lower = [], scenes = [];
 for (let c = 0; c < 8; c++) {
-  encoders.push(knob(colX(c), -14.2));
-  upper.push(button(colX(c), -12.3, 2.3, 0.8));
-  lower.push(button(colX(c), -8.1, 2.3, 0.8));
-  scenes.push(button(9.9, rowZ(c), 1.6, 1.4));
+  encoders.push(knob(knobX(c), -14.2));
+  upper.push(button(knobX(c), -12.3, GW / 8 - 0.5, 0.8));
+  scenes.push(button(SX, rowZ(c), 1.6, 1.4));
 }
+for (let c = 0; c < N; c++) lower.push(button(colX(c), -8.1, PX - 0.5, 0.8));
 knob(-17.2, -14.2); // tempo
-knob(9.9, -14.2); // volume
-add(new THREE.CylinderGeometry(1.45, 1.55, 0.9, 48).translate(0, 0.45, 0), plastic(0x18181b, 0.35), 14.8, -11.1); // jog wheel
+knob(SX, -14.2); // volume
 
 // left column: metronome near the top, record and play at the bottom
 const left = {};
 for (let i = 0; i < 18; i++) if (![2, 8, 13].includes(i)) left[i] = button(-17.2, -11.6 + 1.52 * i);
 const metronome = left[1], record = left[16], play = left[17];
-// right block: three columns, with the arrow cross in rows 6 to 8
-for (const x of [12.5, 14.8, 17.1]) button(x, -14.4);
-for (let i = 0; i < 15; i++) {
-  for (let c = 0; c < 3; c++) {
-    const cross = i >= 6 && i <= 8;
-    if (!cross || c === 1 || i === 7) button(12.5 + 2.3 * c, -6.6 + 1.5 * i);
+// right block: the jog wheel and three columns of buttons, with the arrow cross in rows 6 to 8.
+// Nothing in a log lights them, so sixteen tracks take their place.
+if (N === 8) {
+  add(new THREE.CylinderGeometry(1.45, 1.55, 0.9, 48).translate(0, 0.45, 0), plastic(0x18181b, 0.35), 14.8, -11.1);
+  for (const x of [12.5, 14.8, 17.1]) button(x, -14.4);
+  for (let i = 0; i < 15; i++) {
+    for (let c = 0; c < 3; c++) {
+      const cross = i >= 6 && i <= 8;
+      if (!cross || c === 1 || i === 7) button(12.5 + 2.3 * c, -6.6 + 1.5 * i);
+    }
   }
 }
 
@@ -180,43 +190,50 @@ const short = (v) => (typeof v === 'number' ? String(+v.toFixed(2)) : String(v))
 
 function drawScreen() {
   ink.fillStyle = '#000';
-  ink.fillRect(0, 0, 1024, 128);
+  ink.fillRect(0, 0, W, 128);
   ink.textBaseline = 'middle';
-  for (let c = 0; c < 8; c++) {
-    const x = c * 128, k = S.knobs[c], track = S.tracks[S.x + c];
+  const cell = (x, w) => { // long names are cut off at the column, as on the device
     ink.save();
     ink.beginPath();
-    ink.rect(x + 4, 0, 120, 128); // long names are cut off at the column, as on the device
+    ink.rect(x + 4, 0, w - 8, 128);
     ink.clip();
-    if (k) {
-      if (k.track) { // whose knob it is: the pads may show other tracks, and the master has no column
-        ink.font = 'bold 15px system-ui, sans-serif';
-        ink.fillStyle = css(k.track.color ?? 0xaaaaaa);
-        ink.fillText(k.track.name, x + 8, 10);
-      }
-      ink.font = '15px system-ui, sans-serif';
-      ink.fillStyle = '#aaa';
-      ink.fillText(k.name, x + 8, 28);
-      ink.fillStyle = '#777';
-      ink.fillText(k.device, x + 8, 82);
-      ink.font = 'bold 22px system-ui, sans-serif';
+  };
+  const KW = W / 8, TW = W / N; // eight parameters above, the tracks in view below
+  S.knobs.forEach((k, c) => {
+    if (!k) return;
+    const x = c * KW;
+    cell(x, KW);
+    if (k.track) { // whose knob it is: the pads may show other tracks, and the master has no column
+      ink.font = 'bold 15px system-ui, sans-serif';
+      ink.fillStyle = css(k.track.color ?? 0xaaaaaa);
+      ink.fillText(k.track.name, x + 8, 10);
+    }
+    ink.font = '15px system-ui, sans-serif';
+    ink.fillStyle = '#aaa';
+    ink.fillText(k.name, x + 8, 28);
+    ink.fillStyle = '#777';
+    ink.fillText(k.device, x + 8, 82);
+    ink.font = 'bold 22px system-ui, sans-serif';
+    ink.fillStyle = '#fff';
+    ink.fillText(short(k.value), x + 8, 49);
+    if (k.norm != null) {
+      ink.fillStyle = '#333';
+      ink.fillRect(x + 8, 64, KW - 16, 5);
       ink.fillStyle = '#fff';
-      ink.fillText(short(k.value), x + 8, 49);
-      if (k.norm != null) {
-        ink.fillStyle = '#333';
-        ink.fillRect(x + 8, 64, 112, 5);
-        ink.fillStyle = '#fff';
-        ink.fillRect(x + 8, 64, 112 * k.norm, 5);
-      }
+      ink.fillRect(x + 8, 64, (KW - 16) * k.norm, 5);
     }
-    if (track) {
-      const selected = track.id === S.selTrack;
-      ink.fillStyle = css(track.color);
-      ink.fillRect(x + 4, selected ? 94 : 122, 120, selected ? 30 : 4);
-      ink.fillStyle = selected ? '#000' : css(track.color);
-      ink.font = '18px system-ui, sans-serif';
-      ink.fillText(track.name, x + 8, 110);
-    }
+    ink.restore();
+  });
+  for (let c = 0; c < N; c++) {
+    const x = c * TW, track = S.tracks[S.x + c];
+    if (!track) continue;
+    cell(x, TW);
+    const selected = track.id === S.selTrack;
+    ink.fillStyle = css(track.color);
+    ink.fillRect(x + 4, selected ? 94 : 122, TW - 8, selected ? 30 : 4);
+    ink.fillStyle = selected ? '#000' : css(track.color);
+    ink.font = `${N === 16 ? 15 : 18}px system-ui, sans-serif`;
+    ink.fillText(track.name, x + 8, 110);
     ink.restore();
   }
   screenTexture.needsUpdate = true;
@@ -228,8 +245,8 @@ function draw(ms) {
   drawn = S.rev;
   const pulse = 0.5 - 0.5 * Math.cos((ms / 60000) * (S.song.tempo || 120) * 2 * Math.PI); // once a beat
   const blink = Math.floor(ms / 125) % 2;
-  for (let n = 0; n < 64; n++) {
-    const p = pad(S, n % 8, n >> 3);
+  for (let n = 0; n < N * 8; n++) {
+    const p = pad(S, n % N, Math.floor(n / N));
     let level = 0;
     if (p) {
       colour.setHex(p.color);
@@ -251,9 +268,12 @@ function draw(ms) {
     glows[n].material.color.copy(colour);
     glows[n].material.opacity = level * 0.6;
   }
+  for (let c = 0; c < N; c++) {
+    const track = S.tracks[S.x + c];
+    light(lower[c], track ? track.color : 0, !track ? 0 : track.mute ? 0.06 : track.id === S.selTrack ? 1 : 0.35);
+  }
   for (let i = 0; i < 8; i++) {
-    const track = S.tracks[S.x + i], row = S.y + i;
-    light(lower[i], track ? track.color : 0, !track ? 0 : track.mute ? 0.06 : track.id === S.selTrack ? 1 : 0.35);
+    const row = S.y + i;
     light(upper[i], 0xffffff, S.knobs[i] ? 0.3 : DIM);
     if (S.triggered[row]) light(scenes[i], 0x00ff44, blink);
     else light(scenes[i], 0xffffff, row >= S.scenes.length ? 0 : row === S.selScene ? 0.6 : 0.1);
@@ -271,7 +291,7 @@ function draw(ms) {
 // what the events made it, and a whole evening of them applies in a few milliseconds.
 let events = [], next = 0, clock = 0, paused = false, speed = Number(q.get('speed')) || 1;
 function jump(to) {
-  Object.assign(S, fresh());
+  Object.assign(S, fresh(N));
   next = 0;
   clock = to;
 }

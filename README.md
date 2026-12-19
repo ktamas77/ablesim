@@ -99,30 +99,42 @@ turn, right button to move, wheel to zoom. The address then ends in something li
 | `?file=<url>` | Replay this log. Without it the page shows the live stream. |
 | `&speed=4` | Replay speed. |
 | `&loop` | Start again when the log ends. |
+| `&tracks=16` | Sixteen tracks on the pads instead of eight. See below. |
 | `&bg=111` | Background colour, for a normal browser. Leave it out in OBS. |
 | `#x,y,z,x,y,z` | Where the camera is and what it looks at. Written for you when you drag. |
 
 ## What you see
 
-- **Pads.** Eight tracks by eight scenes. A clip has its own colour. It blinks green from the
-  moment you launch it until it starts, pulses green while it plays, and pulses red while it
-  records. Empty slots of an armed track are dim red.
+- **Pads.** Eight tracks by eight scenes, or sixteen tracks with `tracks=16`. A clip has its own
+  colour. It blinks green from the moment you launch it until it starts, pulses green while it
+  plays, and pulses red while it records. Empty slots of an armed track are dim red.
 - **Scene buttons**, right of the pads. They blink while a scene launch is pending. The selected
   scene is brighter.
 - **Display and encoders.** The last eight parameters you moved, each on its own encoder, with
   its track, name, value and device. The track is there because the pads may show other tracks,
-  and the master has no pads at all. Below them are the eight tracks in view, with the selected
-  one filled.
+  and the master has no pads at all. A macro of a rack shows as one parameter, without the
+  parameters it moves. Below them are the tracks in view, with the selected one filled.
 - **Buttons under the display.** The track colours. A muted track is dark.
 - **Play, record and metronome**, in the left column.
+
+## Sixteen tracks
+
+A Push shows eight tracks. A set often has more, and then clips play where the pads are not. With
+`tracks=16` in the address the pads are sixteen columns, in the same body: the pads are narrower,
+and the jog wheel and the block of buttons right of the pads are gone. Nothing in a log lights
+those. The display is as wide as the pads, with eight parameters above sixteen track names.
+
+    http://127.0.0.1:9101/?tracks=16
+
+It is not a device that exists.
 
 ## Limits
 
 - **The 8 × 8 window is a guess.** Push runs outside Live's scripts, so no log can say which part
   of the set your Push shows. ablesim follows the action instead: the window moves to the clip
   you launch and to the track and scene you select. A scene launch moves it up or down only: a
-  scene says nothing about columns. In a set with more than eight tracks, clips also play where
-  the window is not.
+  scene says nothing about columns. In a set with more tracks than the pads have columns, clips
+  also play where the window is not: see [Sixteen tracks](#sixteen-tracks).
 - **Session mode only.** Push's Note mode, its menus and its button presses are not in the log.
   See [abledump's limits](https://github.com/ktamas77/abledump#limits).
 - **Notes you play are not shown.** abledump can log them, but that part has not yet been seen

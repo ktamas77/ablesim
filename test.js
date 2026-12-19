@@ -92,6 +92,29 @@ test('a knob knows its track, the master too', () => {
   assert.equal(s.tracks.length, 1, 'and the master still has no column');
 });
 
+test('a macro and the parameters it moves take one encoder', () => {
+  const s = run(snapshot([track('t0')]));
+  const turn = (device, param, t) => apply(s, { e: 'param', track: 't0', device, param, value: 1, t });
+  turn('1', 'Fade', 10); // the macro of the rack at 1
+  turn('1/0/0', 'FreqLo', 10); // what it is mapped to, in the rack
+  turn('1/0/1', 'Dry/Wet', 10.001);
+  assert.deepEqual(s.knobs.filter(Boolean).map((k) => k.name), ['Fade']);
+  turn('1/0/1', 'Dry/Wet', 12); // the same parameter under a hand of its own
+  turn('10/0', 'Tone', 12); // device 10 is not in the rack at 1
+  assert.deepEqual(s.knobs.filter(Boolean).map((k) => k.name), ['Fade', 'Dry/Wet', 'Tone']);
+});
+
+test('sixteen tracks: the window is sixteen wide, and stays so when a log starts over', () => {
+  const s = [snapshot(Array.from({ length: 20 }, (_, i) => track(`t${i}`)))].reduce(apply, fresh(16));
+  apply(s, { e: 'select', track: 't14' });
+  assert.equal(s.x, 0, 'track 15 is in view');
+  apply(s, { e: 'track', track: 't19', prop: 'fired_slot_index', value: 0, t: 1 });
+  assert.equal(s.x, 4, 'track 20 becomes the last of sixteen columns');
+  assert.equal(pad(s, 15, 0), null);
+  apply(s, { e: 'session' });
+  assert.equal(s.cols, 16);
+});
+
 test('applying a log leaves its events as they were, so a replay can go back', () => {
   const events = [
     ...demo.map((line) => JSON.parse(line)),
