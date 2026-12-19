@@ -99,14 +99,16 @@ function pitchOf(rack, note) {
   if (note >= 36 && col < 4 && row < 4) return rack.pads[4 * row + col];
 }
 
-// abledump 0.6 logs what the Push itself sends, as seen with a Push 3: pads are notes 36 to 99 on
-// channels 1 to 15, an encoder that is touched is a note on channel 0, a turn is controller 71 to
-// 78, and a button is a controller that is 127 while it is held.
+// abledump 0.6 logs what the Push itself sends, as seen with a Push 3: pads are notes 36 to 99, an
+// encoder that is touched is a lower note on channel 0, a turn is controller 71 to 78, and a
+// button is a controller that is 127 while it is held. A pad that plays a note is on a channel of
+// its own, 1 to 15. A pad that launches a clip is on channel 0: so a pad tells the mode it is in.
 function hands(s, ev) {
   if (!/push.*live port/i.test(ev.port ?? '')) return; // a keyboard, or the script's Input: no pads
   if (ev.channel > 0) {
     if ('velocity' in ev) {
       if (ev.velocity) {
+        s.mode = 'note';
         s.voices[ev.channel] = ev.note;
         s.pressed[ev.note] = ev.velocity / 127;
         const rack = drumRack(find(s, s.selTrack));
@@ -120,6 +122,11 @@ function hands(s, ev) {
       const note = ev.note ?? s.voices[ev.channel];
       if (note in s.pressed) s.pressed[note] = ev.pressure / 127; // not the 0 that follows a release
     }
+  } else if ('velocity' in ev && ev.note >= 36) {
+    if (ev.velocity) {
+      s.mode = 'session';
+      s.pressed[ev.note] = ev.velocity / 127;
+    } else delete s.pressed[ev.note];
   } else if ('velocity' in ev) {
     if (ev.velocity) s.touched[ev.note] = true;
     else delete s.touched[ev.note];

@@ -278,6 +278,14 @@ test('the pads show what the buttons of the Push put them in, or what was asked 
   apply(s, midi({ cc: 50, value: 127, n: 1 }));
   apply(s, { e: 'session' });
   assert.equal(shows(s), 'session', 'a new log knows no mode yet');
+  apply(s, midi({ note: 92, velocity: 107, channel: 0 }));
+  assert.deepEqual([shows(s), pressed(s, 0, 0), s.touched[92]], ['session', 107 / 127, undefined], 'a pad that launches');
+  apply(s, midi({ note: 92, velocity: 0, channel: 0 }));
+  assert.equal(pressed(s, 0, 0), undefined);
+  apply(s, midi({ note: 36, velocity: 100, channel: 3 }));
+  assert.equal(shows(s), 'note', 'a pad that plays a note: no button was needed');
+  apply(s, midi({ note: 3, velocity: 127, channel: 0 }));
+  assert.deepEqual([shows(s), s.touched[3]], ['note', true], 'an encoder is no pad');
   for (const [cols, rows] of [[16, 8], [8, 16]]) {
     const wide = apply(fresh(cols, rows), midi({ cc: 50, value: 127, n: 1 }));
     assert.deepEqual([shows(wide), shows(wide, 'note')], ['session', 'session'], 'not the pads of a Push');

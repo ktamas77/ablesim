@@ -103,6 +103,7 @@ turn, right button to move, wheel to zoom. The address then ends in something li
 | `&loop` | Start again when the log ends. |
 | `&tracks=16` | Sixteen tracks on the pads instead of eight, and sixteen encoders. See below. |
 | `&scenes=16` | Sixteen scenes on the pads instead of eight. See below. |
+| `&mode=note` | What the pads show: `session` is the clip grid, `note` is the pads of the selected track's instrument. Without it they follow the Push. See [Session and Note mode](#session-and-note-mode). |
 | `&bg=111` | Background colour, for a normal browser. Leave it out in OBS. |
 | `#x,y,z,x,y,z` | Where the camera is and what it looks at. Written for you when you drag. |
 
@@ -127,6 +128,30 @@ turn, right button to move, wheel to zoom. The address then ends in something li
   - Play, Record and the buttons under the display turn white while you hold them.
   - A parameter sits on the encoder you turned for it. Without those events ablesim cannot know
     the encoder, and gives the parameter a free one.
+
+## Session and Note mode
+
+A Push shows clips on its pads in Session mode and the instrument of the selected track in Note
+mode. ablesim does the same, with the **Auto / Session / Note** menu at the top or `&mode=` in
+the address:
+
+- **Auto**, the default. The pads follow the Push: its Note and Session buttons, and the pads
+  themselves, for a pad that plays a note and a pad that launches a clip arrive differently.
+  Before the first of these the pads show the clip grid. This needs the `midi` events of
+  abledump 0.6. A log without them stays on the clip grid.
+- **Session.** Always the clip grid.
+- **Note.** Always the pads of the selected track.
+
+In Note mode:
+
+- **A Drum Rack** has its sixteen pads in the lower left, in the colour of the track. A pad with
+  a sound is lit, a pad without one is dark. The tab of the selected track on the display names
+  the sound you hit last. This needs abledump 0.7, which logs the pitches of the pads.
+- **Any other instrument** has every pad dimly lit: where its notes are depends on the scale and
+  the octave of the Push, which no log has.
+- A pad you press is white under your finger, as in Session mode.
+
+The scene buttons, the display, the encoders and the transport are the same in both modes.
 
 ## Sixteen tracks
 
@@ -155,14 +180,16 @@ None of these is a device that exists.
   you launch and to the track and scene you select. A scene launch moves it up or down only: a
   scene says nothing about columns. In a set with more tracks than the pads have columns, clips
   also play where the window is not: see [Sixteen tracks](#sixteen-tracks).
-- **Session mode only.** The pads always show the clip grid. In Note mode a real Push shows the
-  layout of the instrument, so a pad you play lights where your finger is, on top of the clip
-  grid. abledump 0.7 logs which pitches the pads of a Drum Rack play, and ablesim does not draw
-  them yet. The layout of any other instrument is in no log. Push's menus are not in the log
-  either.
+- **Note mode knows a Drum Rack.** For any other instrument the pads are lit evenly: the layout
+  of its notes is in no log. In a Drum Rack only the sixteen pads are drawn, not the loop length
+  and the other pads a real Push shows beside them. Push's menus are not in the log either.
+- **Auto mode needs a pad or a button.** Until you press a pad or the Note or Session button, the
+  pads show the clip grid, whatever your Push shows. The mode the Push starts in is not in the
+  log. A log of abledump 0.8 says which track is selected when it begins. An older one says it
+  when you first select a track, and until then Note mode has no instrument to show.
 - **Hands are for 8 × 8, and need the Push's own port.** With sixteen tracks or scenes the pads
-  are not those of a Push, and no press is shown. Notes from a keyboard, or from abledump's
-  Input port, light nothing. Of the buttons, only Play, Record and the eight under the display
+  are not those of a Push: no press is shown, and the pads stay on the clip grid. Notes from a
+  keyboard, or from abledump's Input port, light nothing. Of the buttons, only Play, Record and the eight under the display
   are drawn as pressed. Seen with a Push 3.
 - **The device is drawn by eye.** It should read as a Push, not pass for one.
 
