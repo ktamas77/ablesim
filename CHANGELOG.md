@@ -2,6 +2,22 @@
 
 Changes to ablesim, newest first. Versions follow [semantic versioning](https://semver.org).
 
+## [0.3.0] - 2026-12-19
+
+### Added
+
+- `?scenes=16` in the address: sixteen scenes on the pads instead of eight, in the same body. The
+  pads are half as deep, and there are sixteen scene buttons. With `tracks=16` that is a grid of
+  16 × 16.
+- A menu in the replay controls for the grid: 8 × 8, 16 × 8, 16 × 16 or 8 × 16. It loads the page
+  again with the grid in the address, and the replay goes on where it was, paused if it was.
+
+### Changed
+
+- With `tracks=16` the device has sixteen encoders, one above each column, and the display shows
+  sixteen parameters. Before, eight encoders stood across the sixteen columns, so a parameter was
+  as wide as two tracks.
+
 ## [0.2.0] - 2026-12-19
 
 ### Added

@@ -2,8 +2,9 @@
 // test it. Reads the logs of abledump 0.2 (a new snapshot when tracks change) and 0.3 (a `tracks`
 // event and ids that stay with the track).
 
-export const fresh = (cols = 8) => ({
-  cols, // how many tracks the pads show: 8, or 16 on the wide device
+export const fresh = (cols = 8, rows = 8) => ({
+  cols, // how many tracks the pads show, and how many encoders there are: 8, or 16
+  rows, // how many scenes: 8, or 16
   tracks: [], // the set's tracks in their order, as in a snapshot; no returns, no master
   others: [], // the returns and the master: no column on the pads, but a knob can be theirs
   scenes: [], // scene names
@@ -12,9 +13,9 @@ export const fresh = (cols = 8) => ({
   selTrack: null, // track id
   selScene: 0,
   x: 0, // first track and
-  y: 0, // first scene of the 8x8 window the pads show
+  y: 0, // first scene of the window the pads show
   launch: {}, // the last launch: its time and track, and where the window was before it
-  knobs: Array(8).fill(null), // the parameters on the eight encoders
+  knobs: Array(cols).fill(null), // the parameters on the encoders, one above each column
   hand: {}, // the parameter that took an encoder last: its track, device and time
   ranges: {}, // "track|device|param" -> [min, max]
   rev: 0, // counts events, so a view knows when to redraw
@@ -22,7 +23,7 @@ export const fresh = (cols = 8) => ({
 
 // ponytail: the log cannot say where Push's own 8x8 window is, because Push runs outside Live's
 // scripts. So the window follows the action: it moves just far enough to show v.
-const into = (v, first, n = 8) => (v < first ? v : v > first + n - 1 ? v - n + 1 : first);
+const into = (v, first, n) => (v < first ? v : v > first + n - 1 ? v - n + 1 : first);
 
 // A clip that a pad launched is in Push's window, so the window goes to it. Tracks that launch in
 // the same moment are a scene, and a scene says nothing about columns: the window then goes back
@@ -31,7 +32,7 @@ const into = (v, first, n = 8) => (v < first ? v : v > first + n - 1 ? v - n + 1
 // over until the second one arrives: 7 times in a 96-minute set. To end that, wait 0.1 s before
 // moving, which needs a clock in here.
 function launched(s, ev, track) {
-  s.y = into(ev.value, s.y);
+  s.y = into(ev.value, s.y, s.rows);
   if (!(ev.t - s.launch.t < 0.1)) {
     s.launch = { t: ev.t, track: ev.track, x: s.x };
     s.x = into(s.tracks.indexOf(track), s.x, s.cols);
@@ -83,7 +84,7 @@ export function apply(s, ev) {
   s.rev++;
   switch (ev.e) {
     case 'session': // first line of a log: also what a stream sends again when it reconnects
-      Object.assign(s, fresh(s.cols));
+      Object.assign(s, fresh(s.cols, s.rows));
       break;
     case 'snapshot': {
       const tracks = copy(ev.tracks);
@@ -118,7 +119,7 @@ export function apply(s, ev) {
     }
     case 'scene':
       s.triggered[ev.scene] = ev.triggered;
-      if (ev.triggered) s.y = into(ev.scene, s.y);
+      if (ev.triggered) s.y = into(ev.scene, s.y, s.rows);
       break;
     case 'clip_added':
     case 'clip':
@@ -137,7 +138,7 @@ export function apply(s, ev) {
     case 'select':
       if ('scene' in ev) {
         s.selScene = ev.scene;
-        s.y = into(ev.scene, s.y);
+        s.y = into(ev.scene, s.y, s.rows);
       } else {
         s.selTrack = ev.track;
         if (track) s.x = into(s.tracks.indexOf(track), s.x, s.cols);
@@ -158,7 +159,7 @@ export function apply(s, ev) {
   return s;
 }
 
-// The pad at column 0-7, row 0-7 (row 0 is the top): null when dark, else its colour and state.
+// The pad at a column and row of the window (row 0 is the top): null when dark, else its colour and state.
 export function pad(s, col, row) {
   const track = s.tracks[s.x + col];
   const slot = s.y + row;
