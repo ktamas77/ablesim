@@ -341,13 +341,14 @@ $('speed').onchange = () => (speed = Number($('speed').value));
 $('seek').oninput = () => jump(Number($('seek').value));
 // ponytail: the device is built once, so another grid is the page loaded again. A replay of ?file
 // goes on where it was; a log that was dropped on the page has to be dropped again.
+let dropped = false;
 $('grid').value = `${N}x${R}`;
 $('grid').onchange = () => {
   const [tracks, scenes] = $('grid').value.split('x');
   q.set('tracks', tracks);
   q.set('scenes', scenes);
   q.set('speed', speed);
-  sessionStorage.at = JSON.stringify([clock, paused]);
+  if (q.has('file') && !dropped) sessionStorage.at = JSON.stringify([clock, paused]); // the next page has this log
   location.search = q;
 };
 const togglePause = () => ($('pause').textContent = (paused = !paused) ? '▶' : '⏸');
@@ -388,6 +389,7 @@ addEventListener('drop', async (e) => {
   const file = e.dataTransfer.files[0];
   if (!file) return;
   stream?.close();
+  dropped = true;
   load(await file.text());
 });
 </script>
