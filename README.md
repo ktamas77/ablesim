@@ -110,7 +110,9 @@ turn, right button to move, wheel to zoom. The address then ends in something li
 - **Scene buttons**, right of the pads. They blink while a scene launch is pending. The selected
   scene is brighter.
 - **Display and encoders.** The last eight parameters you moved, each on its own encoder, with
-  name, value and device. Below them are the eight tracks in view, with the selected one filled.
+  its track, name, value and device. The track is there because the pads may show other tracks,
+  and the master has no pads at all. Below them are the eight tracks in view, with the selected
+  one filled.
 - **Buttons under the display.** The track colours. A muted track is dark.
 - **Play, record and metronome**, in the left column.
 
@@ -118,7 +120,9 @@ turn, right button to move, wheel to zoom. The address then ends in something li
 
 - **The 8 × 8 window is a guess.** Push runs outside Live's scripts, so no log can say which part
   of the set your Push shows. ablesim follows the action instead: the window moves to the clip
-  you launch and to the track and scene you select.
+  you launch and to the track and scene you select. A scene launch moves it up or down only: a
+  scene says nothing about columns. In a set with more than eight tracks, clips also play where
+  the window is not.
 - **Session mode only.** Push's Note mode, its menus and its button presses are not in the log.
   See [abledump's limits](https://github.com/ktamas77/abledump#limits).
 - **Notes you play are not shown.** abledump can log them, but that part has not yet been seen

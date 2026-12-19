@@ -4,6 +4,7 @@
 
 export const fresh = () => ({
   tracks: [], // the set's tracks in their order, as in a snapshot; no returns, no master
+  others: [], // the returns and the master: no column on the pads, but a knob can be theirs
   scenes: [], // scene names
   song: {}, // is_playing, tempo, metronome, session_record...
   triggered: {}, // scene index -> true while its launch is pending
@@ -11,6 +12,7 @@ export const fresh = () => ({
   selScene: 0,
   x: 0, // first track and
   y: 0, // first scene of the 8x8 window the pads show
+  launch: {}, // the last launch: its time and track, and where the window was before it
   knobs: Array(8).fill(null), // the parameters on the eight encoders
   ranges: {}, // "track|device|param" -> [min, max]
   rev: 0, // counts events, so a view knows when to redraw
@@ -19,6 +21,29 @@ export const fresh = () => ({
 // ponytail: the log cannot say where Push's own 8x8 window is, because Push runs outside Live's
 // scripts. So the window follows the action: it moves just far enough to show v.
 const into = (v, first) => (v < first ? v : v > first + 7 ? v - 7 : first);
+
+// A clip that a pad launched is in Push's window, so the window goes to it. Tracks that launch in
+// the same moment are a scene, and a scene says nothing about columns: the window then goes back
+// to where it was, sideways.
+// ponytail: when the tracks of a scene come more than a frame apart, the first one pulls the window
+// over until the second one arrives: 7 times in a 96-minute set. To end that, wait 0.1 s before
+// moving, which needs a clock in here.
+function launched(s, ev, track) {
+  s.y = into(ev.value, s.y);
+  if (!(ev.t - s.launch.t < 0.1)) {
+    s.launch = { t: ev.t, track: ev.track, x: s.x };
+    s.x = into(s.tracks.indexOf(track), s.x);
+  } else {
+    s.launch.t = ev.t; // the tracks of one scene can come some milliseconds apart
+    if (ev.track !== s.launch.track) s.x = s.launch.x;
+  }
+}
+
+// A replay applies the same parsed lines again after a seek, so what is kept and changed later
+// is a copy. Everything in a log is JSON.
+const copy = (v) => JSON.parse(JSON.stringify(v));
+const grid = (t) => /^t\d/.test(t.id);
+const find = (s, id) => s.tracks.find((t) => t.id === id) ?? s.others.find((t) => t.id === id);
 
 function learnRanges(s, track) {
   const learn = (device, params) => {
@@ -42,6 +67,7 @@ function turnKnob(s, ev) {
   if (i < 0) i = s.knobs.reduce((best, k, j) => ((k?.rev ?? -1) < (s.knobs[best]?.rev ?? -1) ? j : best), 0);
   s.knobs[i] = {
     key,
+    track: find(s, ev.track), // for its name: the window may not show that track
     name: ev.param,
     device: ev.device_name ?? 'Mixer', // volume, pan and sends come without a device name
     value: ev.value,
@@ -57,15 +83,18 @@ export function apply(s, ev) {
     case 'session': // first line of a log: also what a stream sends again when it reconnects
       Object.assign(s, fresh());
       break;
-    case 'snapshot':
-      s.tracks = ev.tracks.filter((t) => /^t\d/.test(t.id));
+    case 'snapshot': {
+      const tracks = copy(ev.tracks);
+      s.tracks = tracks.filter(grid);
+      s.others = tracks.filter((t) => !grid(t));
       s.scenes = ev.scenes;
       s.song = { ...ev.song, tempo: ev.tempo };
       s.ranges = {};
       ev.tracks.forEach((t) => learnRanges(s, t));
       break;
+    }
     case 'tracks': {
-      const known = new Map([...s.tracks, ...ev.added].map((t) => [t.id, t]));
+      const known = new Map([...s.tracks, ...copy(ev.added)].map((t) => [t.id, t]));
       s.tracks = ev.order.map((id) => known.get(id)).filter(Boolean);
       ev.added.forEach((t) => learnRanges(s, t));
       break;
@@ -73,11 +102,18 @@ export function apply(s, ev) {
     case 'song':
       s.song[ev.prop] = ev.value;
       break;
-    case 'track':
-      if (!track) break;
-      track[ev.prop] = ev.value;
-      if (ev.prop === 'fired_slot_index' && ev.value >= 0) s.y = into(ev.value, s.y);
+    case 'track': {
+      const any = find(s, ev.track);
+      if (any) any[ev.prop] = ev.value;
+      if (!track) break; // a return or the master: a name to keep, no column
+      const waits = ev.prop === 'fired_slot_index';
+      const starts = ev.prop === 'playing_slot_index';
+      // A clip that starts with no wait (no launch quantization, a follow action) is never fired.
+      if (ev.value >= 0 && (waits || (starts && track.launching !== ev.value))) launched(s, ev, track);
+      if (waits && ev.value >= 0) track.launching = ev.value;
+      if (starts) delete track.launching;
       break;
+    }
     case 'scene':
       s.triggered[ev.scene] = ev.triggered;
       if (ev.triggered) s.y = into(ev.scene, s.y);
@@ -91,7 +127,7 @@ export function apply(s, ev) {
       break;
     case 'scenes':
       s.scenes = ev.scenes;
-      for (const t of s.tracks) if (ev.clips[t.id]) t.clips = ev.clips[t.id];
+      for (const t of s.tracks) if (ev.clips[t.id]) t.clips = copy(ev.clips[t.id]);
       break;
     case 'devices':
       if (track) learnRanges(s, { id: ev.track, devices: ev.devices });

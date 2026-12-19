@@ -62,6 +62,52 @@ test('the 8x8 window follows launches and the selection, and moves no further th
   assert.equal(s.y, 1);
 });
 
+test('one launched clip pulls the window sideways, a scene of them does not', () => {
+  const s = run(snapshot(Array.from({ length: 12 }, (_, i) => track(`t${i}`))));
+  const set = (id, prop, value, t) => apply(s, { e: 'track', track: id, prop, value, t });
+  set('t9', 'fired_slot_index', 0, 10);
+  assert.equal(s.x, 2, 'track 9 becomes the last column');
+  set('t0', 'fired_slot_index', 0, 20); // a scene: three tracks in one moment, the first out of view
+  set('t5', 'fired_slot_index', 0, 20);
+  set('t11', 'fired_slot_index', 0, 20.05);
+  assert.equal(s.x, 2, 'the window is back where it was');
+  set('t0', 'fired_slot_index', 0, 21);
+  assert.equal(s.x, 0);
+  set('t11', 'playing_slot_index', 3, 30); // no launch quantization: it plays at once, never fired
+  assert.equal(s.x, 4);
+  set('t0', 'fired_slot_index', 0, 40);
+  apply(s, { e: 'select', track: 't11' });
+  set('t0', 'fired_slot_index', -1, 41);
+  set('t0', 'playing_slot_index', 0, 41);
+  assert.equal(s.x, 4, 'a fired clip moved the window when it was fired, not again when it starts');
+});
+
+test('a knob knows its track, the master too', () => {
+  const s = run(snapshot([track('t0', { name: 'Bass' }), track('master', { name: 'Main' })]));
+  apply(s, { e: 'param', track: 'master', device: 'mixer', param: 'Track Volume', value: 0.5 });
+  apply(s, { e: 'param', track: 't0', device: '0', device_name: 'Operator', param: 'Tone', value: 1 });
+  assert.deepEqual(s.knobs.slice(0, 2).map((k) => k.track.name), ['Main', 'Bass']);
+  apply(s, { e: 'track', track: 'master', prop: 'name', value: 'Out' });
+  assert.equal(s.knobs[0].track.name, 'Out', 'a new name shows on the knob');
+  assert.equal(s.tracks.length, 1, 'and the master still has no column');
+});
+
+test('applying a log leaves its events as they were, so a replay can go back', () => {
+  const events = [
+    ...demo.map((line) => JSON.parse(line)),
+    snapshot([track('t0')]),
+    { e: 'tracks', order: ['t0', 't1'], added: [track('t1')], removed: [] },
+    { e: 'scenes', scenes: ['a'], clips: { t0: {}, t1: {} } },
+    { e: 'clip_added', ...clip('t0', 0) },
+    { e: 'track', track: 't1', prop: 'mute', value: true },
+  ];
+  const before = JSON.stringify(events);
+  const s = events.reduce(apply, fresh());
+  assert.ok(s.tracks[0].clips[0], 'the clip is in the state');
+  assert.equal(s.tracks[1].mute, true);
+  assert.equal(JSON.stringify(events), before);
+});
+
 test('abledump 0.3: a `tracks` event reorders, adds and removes, and ids stay with their track', () => {
   const s = run(snapshot([track('t0'), track('t1', { clips: { 0: clip('t1', 0) } })]));
   apply(s, { e: 'tracks', order: ['t2', 't1'], added: [track('t2', { mixer: [['Track Volume', 0.5, 0, 1]] })], removed: ['t0'] });
