@@ -156,8 +156,10 @@ None of these is a device that exists.
   scene says nothing about columns. In a set with more tracks than the pads have columns, clips
   also play where the window is not: see [Sixteen tracks](#sixteen-tracks).
 - **Session mode only.** The pads always show the clip grid. In Note mode a real Push shows the
-  layout of the instrument, which no log has, so a pad you play lights where your finger is, on
-  top of the clip grid. Push's menus are not in the log either.
+  layout of the instrument, so a pad you play lights where your finger is, on top of the clip
+  grid. abledump 0.7 logs which pitches the pads of a Drum Rack play, and ablesim does not draw
+  them yet. The layout of any other instrument is in no log. Push's menus are not in the log
+  either.
 - **Hands are for 8 × 8, and need the Push's own port.** With sixteen tracks or scenes the pads
   are not those of a Push, and no press is shown. Notes from a keyboard, or from abledump's
   Input port, light nothing. Of the buttons, only Play, Record and the eight under the display
